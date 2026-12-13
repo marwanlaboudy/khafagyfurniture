@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import ServicesCoverflow, { type ServiceItem } from "@/components/ServicesCoverflow";
 
 const HIGHLIGHTS = [
   {
@@ -24,7 +26,7 @@ const HIGHLIGHTS = [
   },
 ];
 
-const SERVICES = [
+const SERVICES: ServiceItem[] = [
   {
     number: "01",
     category: "Construction & Interiors",
@@ -36,6 +38,7 @@ const SERVICES = [
       "Structural construction & building renovation",
       "End-to-end project execution & technical supervision",
     ],
+    image: "/images/services/01-construction.jpg",
   },
   {
     number: "02",
@@ -48,6 +51,7 @@ const SERVICES = [
       "Custom finishes, furniture curation & spatial planning",
       "Integrated lighting & architectural detailing",
     ],
+    image: "/images/services/02-interior.jpg",
   },
   {
     number: "03",
@@ -60,6 +64,7 @@ const SERVICES = [
       "Solar panels, inverters & power equipment supply",
       "Clean energy integration for buildings & sites",
     ],
+    image: "/images/services/03-solar.jpg",
   },
   {
     number: "04",
@@ -72,6 +77,7 @@ const SERVICES = [
       "Access control & biometric/card entry solutions",
       "Public access management & perimeter monitoring",
     ],
+    image: "/images/services/04-security.jpg",
   },
   {
     number: "05",
@@ -84,6 +90,7 @@ const SERVICES = [
       "Integrated smart home security & monitoring",
       "Automated climate, shading & home control",
     ],
+    image: "/images/services/05-smarthome.jpg",
   },
   {
     number: "06",
@@ -96,6 +103,7 @@ const SERVICES = [
       "Audio Visual & interactive display solutions",
       "Conference rooms, classroom solutions & equipment supply",
     ],
+    image: "/images/services/06-networking.jpg",
   },
 ];
 
@@ -114,12 +122,67 @@ const LEADERSHIP = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
-  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
-};
+function ScrollFadeBlock({
+  children,
+  className = "",
+  id,
+  backdropText,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  backdropText?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 0.96", "end 0.04"],
+  });
+  const springCfg = { stiffness: 52, damping: 22, mass: 1.05 };
+  const rawOpacity = useTransform(scrollYProgress, [0, 0.28, 0.72, 1], [0, 1, 1, 0]);
+  const rawY = useTransform(scrollYProgress, [0, 0.28, 0.72, 1], [38, 0, 0, -28]);
+  const opacity = useSpring(rawOpacity, springCfg);
+  const y = useSpring(rawY, springCfg);
+
+  return (
+    <motion.div
+      ref={ref}
+      id={id}
+      style={{ opacity, y }}
+      className={backdropText ? "relative" : `relative ${className}`}
+    >
+      {backdropText && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none relative left-1/2 -translate-x-1/2 w-screen overflow-hidden mb-6 py-2"
+        >
+          <motion.div
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+            className="flex w-max whitespace-nowrap"
+          >
+            {[0, 1].map((copy) => (
+              <span
+                key={copy}
+                style={{
+                  WebkitTextStroke: "2px rgba(182, 147, 91, 0.65)",
+                }}
+                className="pr-14 text-6xl sm:text-8xl md:text-[118px] font-bold uppercase leading-none tracking-[0.06em] text-transparent"
+              >
+                {backdropText} &nbsp;·&nbsp; {backdropText} &nbsp;·&nbsp;
+              </span>
+            ))}
+          </motion.div>
+        </div>
+      )}
+      {backdropText ? (
+        <div className={`relative z-10 ${className}`}>{children}</div>
+      ) : (
+        children
+      )}
+    </motion.div>
+  );
+}
 
 const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
   "كنت حابب أتواصل معاكم"
@@ -133,36 +196,36 @@ export default function AboutSection({
   return (
     <section
       id="about-section"
-      className="relative z-50 bg-[#f6f2ea] text-[#1a1815] border-t border-[#1a1815]/10 selection:bg-[#DF9926]/25 selection:text-[#1a1815]"
+      className="relative z-50 bg-[#181512] text-[#D7C9B4] border-t border-[#D7C9B4]/12 overflow-x-clip selection:bg-[#B6935B]/30 selection:text-[#EFE6D8]"
     >
-      {/* Subtle warm gold ambient glow */}
+      {/* Subtle warm walnut/brass ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-55"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] opacity-40"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(223,153,38,0.16), transparent 75%)",
+            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(182,147,91,0.16), transparent 75%)",
         }}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10 py-24 sm:py-28 space-y-24">
         {/* Hero / Company Intro */}
-        <motion.div {...fadeUp} className="space-y-8">
+        <ScrollFadeBlock backdropText="KHAFAGY TRADING" className="space-y-8">
           <div className="flex items-center gap-3">
-            <span className="h-px w-9 bg-[#B87A14]" />
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B87A14]">
+            <span className="h-px w-9 bg-[#B6935B]" />
+            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
               Khafagy-Trading · Trading &amp; Contracting
             </p>
           </div>
 
-          <h2 className="max-w-4xl text-4xl sm:text-5xl md:text-6xl font-light tracking-tight leading-[1.1] text-[#1a1815]">
+          <h2 className="max-w-4xl text-4xl sm:text-5xl md:text-6xl font-light tracking-tight leading-[1.1] text-[#E6DAC7]">
             Delivering{" "}
-            <span className="font-semibold text-[#0D0D0D]">Professionality</span>{" "}
+            <span className="font-semibold text-[#F4ECE0]">Professionality</span>{" "}
             to Its{" "}
-            <span className="italic font-normal text-[#B87A14]">Right Place.</span>
+            <span className="italic font-normal text-[#B6935B]">Right Place.</span>
           </h2>
 
-          <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-[#1a1815]/80 font-light">
+          <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-[#D7C9B4]/80 font-light">
             Khafagy-Trading is a highly innovative technology and contracting provider
             offering businesses, organizations, and government entities cutting-edge
             intelligent technical solutions, consulting services, civil contracting,
@@ -174,172 +237,125 @@ export default function AboutSection({
             {HIGHLIGHTS.map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-[#1a1815]/10 bg-white/75 p-6 backdrop-blur-sm shadow-sm space-y-2"
+                className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-6 backdrop-blur-sm space-y-2"
               >
-                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#B87A14]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
                   {item.label}
                 </p>
-                <h3 className="text-xl font-medium text-[#1a1815]">{item.value}</h3>
-                <p className="text-sm leading-relaxed text-[#1a1815]/75 font-light">
+                <h3 className="text-xl font-medium text-[#EFE6D8]">{item.value}</h3>
+                <p className="text-sm leading-relaxed text-[#D7C9B4]/75 font-light">
                   {item.detail}
                 </p>
               </div>
             ))}
           </div>
-        </motion.div>
+        </ScrollFadeBlock>
 
         {/* When We Started / Background */}
-        <motion.div {...fadeUp} className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#1a1815]/10 bg-white/75 p-7 sm:p-8 shadow-sm space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B87A14]">
+        <ScrollFadeBlock className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-7 sm:p-8 space-y-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
               Our Foundation &amp; Experience
             </p>
-            <h3 className="text-2xl sm:text-3xl font-light text-[#1a1815]">
+            <h3 className="text-2xl sm:text-3xl font-light text-[#EFE6D8]">
               Decades of Combined Mastery
             </h3>
-            <p className="text-sm sm:text-base leading-relaxed text-[#1a1815]/80 font-light">
+            <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/80 font-light">
               Our team is equipped with a highly developed skillset acquired over{" "}
-              <span className="text-[#0D0D0D] font-medium">decades of experience</span>{" "}
+              <span className="text-[#F4ECE0] font-normal">decades of experience</span>{" "}
               not only in IT and Contracting, but also in business processes across a
               wide range of industry sectors.
             </p>
-            <p className="text-sm sm:text-base leading-relaxed text-[#1a1815]/80 font-light">
+            <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/80 font-light">
               From ground-up civil construction and architectural interior design to
               high-security surveillance, smart automation, and solar energy supply, we
               bridge physical engineering with intelligent technology under one roof.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#DF9926]/40 bg-gradient-to-br from-[#DF9926]/12 via-white/80 to-white/60 p-7 sm:p-8 shadow-sm space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B87A14]">
+          <div className="rounded-2xl border border-[#B6935B]/35 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] p-7 sm:p-8 space-y-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
               End-to-End Scope
             </p>
-            <h3 className="text-2xl sm:text-3xl font-light text-[#1a1815]">
+            <h3 className="text-2xl sm:text-3xl font-light text-[#EFE6D8]">
               What We Do Exactly
             </h3>
-            <ul className="space-y-2.5 text-sm sm:text-base text-[#1a1815]/85 font-light">
+            <ul className="space-y-2.5 text-sm sm:text-base text-[#D7C9B4]/85 font-light">
               <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B87A14]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
                 <span>Civil contracting, construction &amp; structural renovation</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B87A14]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
                 <span>Residential &amp; commercial interior designing</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B87A14]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
                 <span>Solar power systems &amp; solar equipment supply</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B87A14]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
                 <span>CCTV surveillance, access control &amp; public access</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B87A14]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
                 <span>Smart home security, lighting &amp; automation</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B87A14]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
                 <span>Networking, AV, conference/classroom displays &amp; trading</span>
               </li>
             </ul>
           </div>
-        </motion.div>
+        </ScrollFadeBlock>
 
-        {/* Detailed Services */}
-        <motion.div {...fadeUp} className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1a1815]/12 pb-5">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B87A14]">
-                Full Capabilities
-              </p>
-              <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#1a1815]">
-                Our Services in Detail
-              </h3>
-            </div>
-            <p className="text-xs uppercase tracking-[0.22em] text-[#1a1815]/55">
-              Construction · Solar · Security · IT · Trading
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((service) => (
-              <div
-                key={service.number}
-                className="group flex flex-col justify-between rounded-2xl border border-[#1a1815]/10 bg-white/75 p-6 sm:p-7 shadow-sm transition hover:border-[#DF9926]/65 hover:bg-white space-y-5"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold tracking-[0.25em] text-[#B87A14]">
-                      {service.number}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#1a1815]/45">
-                      {service.category}
-                    </span>
-                  </div>
-                  <h4 className="text-lg font-medium text-[#1a1815] group-hover:text-[#B87A14] transition-colors">
-                    {service.title}
-                  </h4>
-                  <p className="text-sm leading-relaxed text-[#1a1815]/75 font-light">
-                    {service.description}
-                  </p>
-                </div>
-
-                <ul className="space-y-1.5 border-t border-[#1a1815]/10 pt-4 text-xs text-[#1a1815]/75">
-                  {service.items.map((point) => (
-                    <li key={point} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#B87A14]" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+        {/* Detailed Services (sticky scroll-pinned until all 6 slides finish) */}
+        <div className="relative">
+          <ServicesCoverflow services={SERVICES} />
+        </div>
 
         {/* Why Us: Mission & Vision */}
-        <motion.div {...fadeUp} className="space-y-8">
+        <ScrollFadeBlock backdropText="MISSION & VISION" className="space-y-8">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B87A14]">
+            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
               Why Us?
             </p>
-            <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#1a1815]">
+            <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
               Mission &amp; Vision
             </h3>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-[#DF9926]/45 bg-gradient-to-br from-[#DF9926]/14 via-white/80 to-white/60 p-7 sm:p-8 shadow-sm space-y-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B87A14]">
+            <div className="rounded-2xl border border-[#B6935B]/40 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] p-7 sm:p-8 space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
                 Our Mission
               </p>
-              <p className="text-base sm:text-lg leading-relaxed text-[#1a1815] font-light">
+              <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
                 To offer the best security services and uniquely designed solutions—helping
                 our clients to have full managing control with the lowest effort.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#1a1815]/10 bg-white/75 p-7 sm:p-8 shadow-sm space-y-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B87A14]">
+            <div className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-7 sm:p-8 space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
                 Our Vision
               </p>
-              <p className="text-base sm:text-lg leading-relaxed text-[#1a1815] font-light">
+              <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
                 To be the best through long-term strategic relationships with our
                 clients and utilizing our industry knowledge and technology to deliver
                 the best solutions to our clients.
               </p>
             </div>
           </div>
-        </motion.div>
+        </ScrollFadeBlock>
 
         {/* Top Management */}
-        <motion.div {...fadeUp} className="space-y-8">
+        <ScrollFadeBlock backdropText="LEADERSHIP" className="space-y-8">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B87A14]">
+            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
               Leadership
             </p>
-            <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#1a1815]">
+            <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
               Top Management
             </h3>
           </div>
@@ -348,39 +364,38 @@ export default function AboutSection({
             {LEADERSHIP.map((leader) => (
               <div
                 key={leader.role}
-                className="flex items-start gap-5 rounded-2xl border border-[#1a1815]/10 bg-white/75 p-6 sm:p-7 shadow-sm"
+                className="flex items-start gap-5 rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-6 sm:p-7"
               >
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#B87A14]/50 bg-[#DF9926]/15 text-xs font-semibold uppercase tracking-widest text-[#B87A14]">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#B6935B]/60 bg-[#B6935B]/15 text-xs font-semibold uppercase tracking-widest text-[#B6935B]">
                   {leader.role === "Chairman" ? "CH" : "CEO"}
                 </div>
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B87A14]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
                     {leader.role}
                   </p>
-                  <h4 className="text-lg font-medium text-[#1a1815]">
+                  <h4 className="text-lg font-medium text-[#EFE6D8]">
                     {leader.title}
                   </h4>
-                  <p className="text-sm leading-relaxed text-[#1a1815]/75 font-light">
+                  <p className="text-sm leading-relaxed text-[#D7C9B4]/75 font-light">
                     {leader.description}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-        </motion.div>
+        </ScrollFadeBlock>
 
         {/* Contact / Where to Find Us */}
-        <motion.div
+        <ScrollFadeBlock
           id="contact"
-          {...fadeUp}
-          className="rounded-3xl border border-[#DF9926]/45 bg-gradient-to-br from-[#EFE8D8] to-[#FAF7F0] p-8 sm:p-10 shadow-sm space-y-8"
+          className="rounded-3xl border border-[#B6935B]/40 bg-gradient-to-br from-[#27211B] to-[#1A1613] p-8 sm:p-10 space-y-8"
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B87A14]">
+              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
                 Where to Find Us
               </p>
-              <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#1a1815]">
+              <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
                 Contact Khafagy-Trading
               </h3>
             </div>
@@ -390,14 +405,14 @@ export default function AboutSection({
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-[#DF9926] bg-[#DF9926] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-black hover:bg-[#e8aa42] transition"
+                className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition"
               >
                 WhatsApp Us
               </a>
               {showBackToResidence && (
                 <Link
                   href="/"
-                  className="inline-flex items-center justify-center rounded-full border border-[#1a1815]/25 bg-white/70 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#1a1815] hover:border-[#B87A14] hover:text-[#B87A14] transition"
+                  className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#181512]/60 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition"
                 >
                   Explore KTC Residence
                 </Link>
@@ -405,27 +420,27 @@ export default function AboutSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3 pt-2 border-t border-[#1a1815]/10">
+          <div className="grid gap-4 sm:grid-cols-3 pt-2 border-t border-[#D7C9B4]/12">
             <a
               href="tel:+201113846111"
-              className="rounded-xl border border-[#1a1815]/10 bg-white/75 p-5 hover:border-[#DF9926] transition space-y-1"
+              className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[#1a1815]/55">
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
                 Phone
               </p>
-              <p className="text-sm sm:text-base font-medium text-[#1a1815]">
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]">
                 +20-1113846111
               </p>
             </a>
 
             <a
               href="mailto:info@khafagy-trading.com"
-              className="rounded-xl border border-[#1a1815]/10 bg-white/75 p-5 hover:border-[#DF9926] transition space-y-1"
+              className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[#1a1815]/55">
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
                 E-mail
               </p>
-              <p className="text-sm sm:text-base font-medium text-[#1a1815] break-all">
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8] break-all">
                 info@khafagy-trading.com
               </p>
             </a>
@@ -434,17 +449,17 @@ export default function AboutSection({
               href="https://www.khafagy-trading.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl border border-[#1a1815]/10 bg-white/75 p-5 hover:border-[#DF9926] transition space-y-1"
+              className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[#1a1815]/55">
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
                 Website
               </p>
-              <p className="text-sm sm:text-base font-medium text-[#1a1815]">
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]">
                 www.khafagy-trading.com
               </p>
             </a>
           </div>
-        </motion.div>
+        </ScrollFadeBlock>
       </div>
     </section>
   );

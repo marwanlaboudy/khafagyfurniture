@@ -6,7 +6,7 @@ const START_FRAME = 1;
 const END_FRAME = 146;
 const FRAME_COUNT = END_FRAME - START_FRAME + 1;
 const SLOW_START_FRAME = 45;
-const SPLIT_PROGRESS = 0.78; // 78% scroll (slower) for frames 1..44, 22% scroll (much faster) for frames 45..146
+const SPLIT_PROGRESS = 0.66; // 66% scroll (slower) for frames 1..44, 34% scroll (faster) for frames 45..146
 
 export const getFrameNumberFromProgress = (progress: number) => {
   const clamped = Math.max(0, Math.min(1, progress));
@@ -125,7 +125,7 @@ export default function ScrollCanvas({
       }
 
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = clampedFrame >= 138 ? "high" : "medium";
       ctx.clearRect(0, 0, logicalWidth, logicalHeight);
       ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
     },
@@ -230,7 +230,7 @@ export default function ScrollCanvas({
       const canvas = canvasRef.current;
       if (!canvas) return;
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = window.innerWidth;
       const height = window.innerHeight;
 

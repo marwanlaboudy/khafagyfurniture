@@ -10,7 +10,13 @@ const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
 export default function Navbar() {
   const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById("about-section");
-    if (!target) return;
+    if (!target) {
+      if (window.location.pathname === "/") {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent("ktc:openAbout"));
+      }
+      return;
+    }
 
     e.preventDefault();
     const startY = window.scrollY;
@@ -74,13 +80,24 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Right: About & Contact Us only (no hamburger/sidebar) */}
-        <ul className="flex items-center gap-3.5 sm:gap-6">
+        {/* Right: Projects · About · Contact Us */}
+        <ul className="flex items-center gap-2.5 sm:gap-5">
           <li>
             <Link
-              href="/about"
+              href="/projects"
+              className="text-[9.5px] sm:text-[10.5px] font-normal uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+            >
+              Projects
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <span className="block h-1 w-1 rounded-full bg-white/35" />
+          </li>
+          <li>
+            <Link
+              href="/?view=about"
               onClick={handleAboutClick}
-              className="text-[10px] sm:text-[10.5px] font-normal uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              className="text-[9.5px] sm:text-[10.5px] font-normal uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
             >
               About
             </Link>
@@ -93,7 +110,7 @@ export default function Navbar() {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-black/25 px-3.5 sm:px-4 py-1.5 text-[10px] sm:text-[10.5px] font-normal uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-black/25 px-3 sm:px-4 py-1.5 text-[9.5px] sm:text-[10.5px] font-normal uppercase tracking-[0.16em] sm:tracking-[0.24em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
             >
               Contact Us
             </a>

@@ -40,6 +40,7 @@ interface EnterWalkthroughProps {
   onOpenSecurity?: () => void;
   hideOverlayText?: boolean;
   isMobilePortrait?: boolean;
+  skipToEnd?: boolean;
 }
 
 export default function EnterWalkthrough({
@@ -48,12 +49,15 @@ export default function EnterWalkthrough({
   onOpenSecurity,
   hideOverlayText = false,
   isMobilePortrait = false,
+  skipToEnd = false,
 }: EnterWalkthroughProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const framesRef = useRef<HTMLImageElement[]>([]);
-  const [stage, setStage] = useState<"playing" | "done" | "reversing">("playing");
-  const [firstDrawn, setFirstDrawn] = useState(false);
-  const [isInsideHouse, setIsInsideHouse] = useState(false);
+  const [stage, setStage] = useState<"playing" | "done" | "reversing">(
+    skipToEnd ? "done" : "playing"
+  );
+  const [firstDrawn, setFirstDrawn] = useState(skipToEnd);
+  const [isInsideHouse, setIsInsideHouse] = useState(skipToEnd);
   const [showSmartHome, setShowSmartHome] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
   const [aboutScrollFade, setAboutScrollFade] = useState(1);
@@ -81,13 +85,23 @@ export default function EnterWalkthrough({
       return;
     }
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    const applyCoords = (clientX: number, clientY: number) => {
+      const nx = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (clientY / Math.max(1, window.innerHeight)) * 2 - 1;
       rawX.set(-nx * 12);
       rawY.set(-ny * 9);
       rawRotY.set(nx * 1.8);
       rawRotX.set(-ny * 1.5);
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      applyCoords(e.clientX, e.clientY);
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        applyCoords(e.touches[0].clientX, e.touches[0].clientY);
+      }
     };
 
     const handlePointerLeave = () => {
@@ -103,23 +117,39 @@ export default function EnterWalkthrough({
       if (e.gamma == null || e.beta == null) return;
       if (baseGamma === null) baseGamma = e.gamma;
       if (baseBeta === null) baseBeta = e.beta;
-      const nx = Math.max(-1, Math.min(1, (e.gamma - baseGamma) / 22));
-      const ny = Math.max(-1, Math.min(1, (e.beta - baseBeta) / 22));
+      const nx = Math.max(-1, Math.min(1, (e.gamma - baseGamma) / 18));
+      const ny = Math.max(-1, Math.min(1, (e.beta - baseBeta) / 18));
       rawX.set(-nx * 12);
       rawY.set(-ny * 9);
       rawRotY.set(nx * 1.8);
       rawRotX.set(-ny * 1.5);
     };
 
+    // Request iOS Safari DeviceOrientation permission on first tap inside the house
+    const requestTiltPermission = () => {
+      const DOE = window.DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<"granted" | "denied">;
+      };
+      if (DOE && typeof DOE.requestPermission === "function") {
+        DOE.requestPermission().catch(() => {});
+      }
+    };
+
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("touchstart", handleTouchMove, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
     window.addEventListener("deviceorientation", handleDeviceOrientation, {
       passive: true,
     });
+    window.addEventListener("touchend", requestTiltPermission, { once: true, passive: true });
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("touchstart", handleTouchMove);
+      window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("deviceorientation", handleDeviceOrientation);
+      window.removeEventListener("touchend", requestTiltPermission);
     };
   }, [stage, rawX, rawY, rawRotX, rawRotY]);
   const firstDrawnRef = useRef(false);
@@ -135,8 +165,23 @@ export default function EnterWalkthrough({
     onInsideChangeRef.current = onInsideChange;
   }, [onInsideChange]);
 
-  // Preload / attach cached bridge + walkthrough frames + lights-off image
   useEffect(() => {
+    if (skipToEnd) {
+      setStage("done");
+      setFirstDrawn(true);
+      setIsInsideHouse(true);
+      isInsideHouseRef.current = true;
+      onInsideChangeRef.current?.(true);
+    }
+  }, [skipToEnd]);
+
+  // Preload / attach cached bridge + walkthrough frames + HQ final & lights-off images
+  useEffect(() => {
+    if (isMobilePortrait) {
+      const lightsOnImg = new window.Image();
+      lightsOnImg.src = "/images/interior-lights-on-mobile.webp";
+      lightsOnImg.decode?.().catch(() => {});
+    }
     const lightsOffImg = new window.Image();
     lightsOffImg.src = isMobilePortrait
       ? "/images/interior-lights-off-mobile.jpg"
@@ -437,7 +482,22 @@ export default function EnterWalkthrough({
           className="fixed inset-0 w-full h-full pointer-events-none"
         />
 
-        {/* Lights-off interior image crossfaded over the final frame */}
+        {/* Crisp native final lights-on frame once playback finishes */}
+        {stage === "done" && (
+          <img
+            src={
+              isMobilePortrait
+                ? "/images/interior-lights-on-mobile.webp"
+                : "/assets/after-walkthrough/frame-0074.webp"
+            }
+            alt="KTC Residence interior"
+            decoding="sync"
+            loading="eager"
+            className="fixed inset-0 w-full h-full object-cover pointer-events-none"
+          />
+        )}
+
+        {/* Lights-off interior image crossfaded smoothly over the final frame */}
         <motion.img
           src={
             isMobilePortrait
@@ -445,9 +505,12 @@ export default function EnterWalkthrough({
               : "/images/interior-lights-off.jpg"
           }
           alt="KTC Residence with lights closed"
+          decoding="sync"
+          loading="eager"
           initial={false}
           animate={{ opacity: stage === "done" && !lightsOn ? 1 : 0 }}
-          transition={{ duration: 0.65, ease: "easeInOut" }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          style={{ willChange: "opacity" }}
           className="fixed inset-0 w-full h-full object-cover pointer-events-none"
         />
 
@@ -496,11 +559,11 @@ export default function EnterWalkthrough({
                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                     className={`pointer-events-none absolute -translate-y-full flex flex-col ${
                       isMobilePortrait
-                        ? "right-4 top-[39%] items-end"
+                        ? "right-10 top-[39%] items-end"
                         : "left-[77.1%] top-[41%] -translate-x-1/2 items-center"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 whitespace-nowrap rounded-2xl border border-[#DF9926]/70 bg-[#0D0D0D]/90 backdrop-blur-xl px-4 py-2 text-xs font-medium text-[#f6f2ea] shadow-[0_10px_32px_rgba(0,0,0,0.75)]">
+                    <div className="flex items-center gap-2 sm:gap-2.5 whitespace-nowrap rounded-2xl border border-[#DF9926]/70 bg-[#0D0D0D]/90 backdrop-blur-xl px-3.5 sm:px-4 py-2 text-xs font-medium text-[#f6f2ea] shadow-[0_10px_32px_rgba(0,0,0,0.75)]">
                       <span className="flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
                         {[0, 1, 2, 3, 4].map((bar) => (
                           <motion.span
@@ -518,7 +581,11 @@ export default function EnterWalkthrough({
                       </span>
                       <span className="tracking-wide">&ldquo;{voiceCommand.text}&rdquo;</span>
                     </div>
-                    <div className="h-2.5 w-2.5 -mt-1.5 rotate-45 border-r border-b border-[#DF9926]/70 bg-[#0D0D0D]/90" />
+                    <div
+                      className={`h-2.5 w-2.5 -mt-1.5 rotate-45 border-r border-b border-[#DF9926]/70 bg-[#0D0D0D]/90 ${
+                        isMobilePortrait ? "mr-4" : ""
+                      }`}
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -527,9 +594,9 @@ export default function EnterWalkthrough({
         )}
       </motion.div>
 
-      {/* Interior furniture curation copy — fades in once inside the house, fades out when Security phone is open */}
+      {/* Interior furniture curation copy — fades out when Smart Home or Security is open */}
       <AnimatePresence>
-        {isInsideHouse && !hideOverlayText && (
+        {isInsideHouse && !hideOverlayText && !showSmartHome && (
           <>
             {/* Mobile bottom gradient scrim for crisp editorial legibility */}
             <motion.div
@@ -619,6 +686,50 @@ export default function EnterWalkthrough({
         )}
       </AnimatePresence>
 
+      {/* Smart Home editorial copy — fades in when Smart Home panel is open */}
+      <AnimatePresence>
+        {isInsideHouse && !hideOverlayText && showSmartHome && (
+          <>
+            {/* Mobile top gradient scrim so Smart Home copy stays crisp over bright ceiling/walls */}
+            <motion.div
+              key="smart-home-scrim"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: aboutScrollFade }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35 }}
+              className="fixed inset-x-0 top-0 h-[46vh] bg-gradient-to-b from-black/85 via-black/55 to-transparent pointer-events-none z-20 sm:hidden"
+            />
+            <motion.div
+              key="smart-home-copy"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: aboutScrollFade, y: (1 - aboutScrollFade) * -14 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed top-20 left-5 right-5 sm:top-1/2 sm:-translate-y-1/2 sm:left-12 sm:right-auto md:left-16 z-30 pointer-events-none max-w-md sm:max-w-lg"
+            >
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <span className="h-px w-6 sm:w-9 shrink-0 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
+                  <p className="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#f3b64a] [text-shadow:0_2px_12px_rgba(0,0,0,1)]">
+                    KTC · Smart Home
+                  </p>
+                </div>
+                <h2 className="font-serif text-3xl sm:text-5xl font-light tracking-tight text-[#f6f2ea] leading-[1.08] [text-shadow:0_4px_24px_rgba(0,0,0,1)]">
+                  Effortless Control,
+                  <br />
+                  <span className="italic font-normal text-[#f3b64a]">
+                    By Voice.
+                  </span>
+                </h2>
+                <p className="text-xs sm:text-base text-[#f6f2ea]/95 font-light leading-relaxed [text-shadow:0_2px_14px_rgba(0,0,0,1)]">
+                  Command your lighting, ambiance, and living spaces seamlessly—giving you complete managing control with the lowest effort.
+                </p>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* Interactive Smart Home panel when pressing on the person */}
       <AnimatePresence>
         {showSmartHome && !hideOverlayText && (
@@ -627,43 +738,42 @@ export default function EnterWalkthrough({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-24 left-4 right-4 sm:left-auto sm:bottom-24 sm:right-8 z-40 sm:w-[420px] rounded-2xl border border-white/15 bg-[#161310]/88 backdrop-blur-2xl p-5 sm:p-6 text-[#f6f2ea] shadow-[0_20px_60px_rgba(0,0,0,0.65)] space-y-5"
+            className="fixed bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1rem))] left-3 right-3 sm:left-auto sm:bottom-24 sm:right-8 z-40 sm:w-[420px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/15 bg-[#161310]/90 backdrop-blur-2xl p-3.5 sm:p-6 text-[#f6f2ea] shadow-[0_20px_60px_rgba(0,0,0,0.65)] space-y-3 sm:space-y-5"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#DF9926]">
-                  KTC Smart Home
-                </p>
-                <h3 className="mt-1 text-lg font-medium text-white">
-                  Living Space Control
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSmartHome(false)}
-                className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/60 hover:text-white transition cursor-pointer"
+            <button
+              type="button"
+              onClick={() => setShowSmartHome(false)}
+              aria-label="Close smart home controls"
+              className="absolute -top-3 -right-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#f6f2ea]/40 bg-[#DF9926] text-[#14110e] shadow-[0_6px_20px_rgba(0,0,0,0.65)] hover:bg-[#eab04a] transition cursor-pointer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                className="h-3.5 w-3.5"
+                aria-hidden="true"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  className="h-3 w-3"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-                Close
-              </button>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#DF9926]">
+                KTC Smart Home
+              </p>
+              <h3 className="mt-1 text-base sm:text-lg font-medium text-white">
+                Living Space Control
+              </h3>
             </div>
 
             {/* Lights Controls */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => handleSetLights(false)}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.14em] transition cursor-pointer ${
+                className={`min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2.5 sm:py-3 text-[9px] sm:text-[10.5px] font-medium uppercase tracking-[0.04em] sm:tracking-[0.14em] leading-tight text-center transition cursor-pointer ${
                   !lightsOn
                     ? "border-[#DF9926] bg-[#DF9926]/15 text-white shadow-[0_0_24px_rgba(223,153,38,0.28)]"
                     : "border-white/15 bg-white/[0.06] text-white/85 hover:border-white/30 hover:bg-white/10"
@@ -676,7 +786,7 @@ export default function EnterWalkthrough({
                   strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className={`h-4 w-4 shrink-0 ${!lightsOn ? "text-[#DF9926]" : "text-white/55"}`}
+                  className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${!lightsOn ? "text-[#DF9926]" : "text-white/55"}`}
                   aria-hidden="true"
                 >
                   <path d="M9 18h6" />
@@ -688,7 +798,7 @@ export default function EnterWalkthrough({
               <button
                 type="button"
                 onClick={() => handleSetLights(true)}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.14em] transition cursor-pointer ${
+                className={`min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2.5 sm:py-3 text-[9px] sm:text-[10.5px] font-medium uppercase tracking-[0.04em] sm:tracking-[0.14em] leading-tight text-center transition cursor-pointer ${
                   lightsOn
                     ? "border-[#DF9926] bg-[#DF9926]/15 text-white shadow-[0_0_24px_rgba(223,153,38,0.28)]"
                     : "border-white/15 bg-white/[0.06] text-white/85 hover:border-white/30 hover:bg-white/10"
@@ -701,7 +811,7 @@ export default function EnterWalkthrough({
                   strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className={`h-4 w-4 shrink-0 ${lightsOn ? "text-[#DF9926]" : "text-white/55"}`}
+                  className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${lightsOn ? "text-[#DF9926]" : "text-white/55"}`}
                   aria-hidden="true"
                 >
                   <path d="M12 2v1M4.93 4.93l.7.7M2 12h1M21 12h1M18.37 5.63l.7-.7" />

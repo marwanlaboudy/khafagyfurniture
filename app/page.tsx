@@ -18,6 +18,7 @@ export default function Page() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentFrame, setCurrentFrame] = useState(1);
   const [hasEntered, setHasEntered] = useState(false);
+  const [skipWalkthrough, setSkipWalkthrough] = useState(false);
   const [isInsideHouse, setIsInsideHouse] = useState(false);
   const [isSecurityOpen, setIsSecurityOpen] = useState(false);
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
@@ -105,6 +106,49 @@ export default function Page() {
     };
   }, [hasEntered]);
 
+  // Allow Navbar "About" (or /?view=about) to enter the Smart Home view and scroll down to About
+  useEffect(() => {
+    const enterAndScrollToAbout = () => {
+      setIsLoading(false);
+      setSkipWalkthrough(true);
+      setHasEntered(true);
+      setIsInsideHouse(true);
+      const minY = getEffectiveMaxScroll();
+      if (window.scrollY < minY) {
+        window.scrollTo(0, minY);
+      }
+      window.setTimeout(() => {
+        const target = document.getElementById("about-section");
+        if (!target) return;
+        const startY = window.scrollY;
+        const targetY = target.getBoundingClientRect().top + window.scrollY;
+        const distance = targetY - startY;
+        if (Math.abs(distance) < 4) return;
+        const duration = 1500;
+        let startTime: number | null = null;
+        const easeInOutCubic = (t: number) =>
+          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const step = (now: number) => {
+          if (startTime === null) startTime = now;
+          const p = Math.min(1, (now - startTime) / duration);
+          window.scrollTo(0, startY + distance * easeInOutCubic(p));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, 120);
+    };
+
+    if (
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("view") === "about"
+    ) {
+      enterAndScrollToAbout();
+    }
+
+    window.addEventListener("ktc:openAbout", enterAndScrollToAbout);
+    return () => window.removeEventListener("ktc:openAbout", enterAndScrollToAbout);
+  }, []);
+
   // Trigger door entry only when pressing Enter (or clicking the door) on the final facade
   useEffect(() => {
     if (!isFinalFacade || hasEntered) return;
@@ -171,7 +215,15 @@ export default function Page() {
             <motion.button
               type="button"
               aria-label="Step inside"
-              onClick={() => setHasEntered(true)}
+              onClick={() => {
+                const DOE = window.DeviceOrientationEvent as unknown as {
+                  requestPermission?: () => Promise<"granted" | "denied">;
+                };
+                if (DOE && typeof DOE.requestPermission === "function") {
+                  DOE.requestPermission().catch(() => {});
+                }
+                setHasEntered(true);
+              }}
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               whileHover="hover"
@@ -219,9 +271,11 @@ export default function Page() {
         <EnterWalkthrough
           hideOverlayText={isSecurityOpen}
           isMobilePortrait={isMobilePortrait}
+          skipToEnd={skipWalkthrough}
           onInsideChange={setIsInsideHouse}
           onOpenSecurity={() => setIsSecurityOpen(true)}
           onClose={() => {
+            setSkipWalkthrough(false);
             setIsInsideHouse(false);
             setIsSecurityOpen(false);
             setHasEntered(false);
