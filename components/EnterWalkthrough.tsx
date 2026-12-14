@@ -61,6 +61,8 @@ export default function EnterWalkthrough({
   const [showSmartHome, setShowSmartHome] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
   const [aboutScrollFade, setAboutScrollFade] = useState(1);
+  const [isCoveredByAbout, setIsCoveredByAbout] = useState(false);
+  const isCoveredByAboutRef = useRef(false);
   const [voiceCommand, setVoiceCommand] = useState<{ text: string; key: number } | null>(null);
   const voiceSwitchTimerRef = useRef<number | null>(null);
   const voiceHideTimerRef = useRef<number | null>(null);
@@ -86,6 +88,7 @@ export default function EnterWalkthrough({
     }
 
     const applyCoords = (clientX: number, clientY: number) => {
+      if (isCoveredByAboutRef.current) return;
       const nx = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       const ny = (clientY / Math.max(1, window.innerHeight)) * 2 - 1;
       rawX.set(-nx * 12);
@@ -114,6 +117,7 @@ export default function EnterWalkthrough({
     let baseGamma: number | null = null;
     let baseBeta: number | null = null;
     const handleDeviceOrientation = (e: DeviceOrientationEvent) => {
+      if (isCoveredByAboutRef.current) return;
       if (e.gamma == null || e.beta == null) return;
       if (baseGamma === null) baseGamma = e.gamma;
       if (baseBeta === null) baseBeta = e.beta;
@@ -360,12 +364,21 @@ export default function EnterWalkthrough({
       const aboutEl = document.getElementById("about-section");
       if (!aboutEl) {
         setAboutScrollFade(1);
+        if (isCoveredByAboutRef.current) {
+          isCoveredByAboutRef.current = false;
+          setIsCoveredByAbout(false);
+        }
         return;
       }
       const rect = aboutEl.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.3)));
       setAboutScrollFade(1 - progress);
+      const covered = rect.top <= 0;
+      if (covered !== isCoveredByAboutRef.current) {
+        isCoveredByAboutRef.current = covered;
+        setIsCoveredByAbout(covered);
+      }
     };
 
     updateFade();
@@ -458,7 +471,10 @@ export default function EnterWalkthrough({
   };
 
   return (
-    <div className="fixed inset-0 z-40 overflow-hidden bg-[#0D0D0D]">
+    <div
+      style={{ visibility: isCoveredByAbout ? "hidden" : "visible" }}
+      className="fixed inset-0 z-40 overflow-hidden bg-[#0D0D0D]"
+    >
       {/* 3D cursor-reactive scene wrapper (canvas + lights-off layer + woman hotspot) */}
       <motion.div
         initial={false}

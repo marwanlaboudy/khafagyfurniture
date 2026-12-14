@@ -202,16 +202,21 @@ export default function ScrollCanvas({
   // High-performance scroll tracking and render loop
   useEffect(() => {
     let animationFrameId: number;
+    let lastScrollY = -1;
 
     const renderLoop = () => {
-      const maxScroll = getEffectiveMaxScroll();
-      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      const targetFrame = getFrameNumberFromProgress(progress);
+      const currentScrollY = window.scrollY;
+      if (currentScrollY !== lastScrollY) {
+        lastScrollY = currentScrollY;
+        const maxScroll = getEffectiveMaxScroll();
+        const progress = Math.max(0, Math.min(1, currentScrollY / maxScroll));
+        const targetFrame = getFrameNumberFromProgress(progress);
 
-      if (targetFrame !== lastRenderedFrameRef.current) {
-        lastRenderedFrameRef.current = targetFrame;
-        drawFrame(targetFrame);
-        onFrameChange?.(targetFrame);
+        if (targetFrame !== lastRenderedFrameRef.current) {
+          lastRenderedFrameRef.current = targetFrame;
+          drawFrame(targetFrame);
+          onFrameChange?.(targetFrame);
+        }
       }
 
       animationFrameId = requestAnimationFrame(renderLoop);

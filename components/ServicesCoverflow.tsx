@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useTransform,
+  type AnimationPlaybackControls,
+  type MotionValue,
+} from "framer-motion";
 
 export interface ServiceItem {
   number: string;
@@ -16,34 +24,354 @@ interface ServicesCoverflowProps {
   services: ServiceItem[];
 }
 
+function getCircularDiff(idx: number, p: number, count: number): number {
+  let d = (((idx - p) % count) + count) % count;
+  if (d > count / 2) d -= count;
+  return d;
+}
+
+function getShortestDelta(fromIdx: number, toIdx: number, count: number): number {
+  let d = (((toIdx - fromIdx) % count) + count) % count;
+  if (d > count / 2) d -= count;
+  return d;
+}
+
+interface CoverflowCardProps {
+  service: ServiceItem;
+  idx: number;
+  count: number;
+  progress: MotionValue<number>;
+  isMobile: boolean;
+  stepX1: number;
+  stepX2: number;
+  isCenter: boolean;
+  isPaused: boolean;
+  onCardClick: (idx: number) => void;
+}
+
+function CoverflowCard({
+  service,
+  idx,
+  count,
+  progress,
+  isMobile,
+  stepX1,
+  stepX2,
+  isCenter,
+  isPaused,
+  onCardClick,
+}: CoverflowCardProps) {
+  const x = useTransform(progress, (p) => {
+    const d = getCircularDiff(idx, p, count);
+    const absD = Math.abs(d);
+    const sign = d < 0 ? -1 : 1;
+    if (absD <= 1) return sign * absD * stepX1;
+    if (absD <= 2) return sign * (stepX1 + (absD - 1) * (stepX2 - stepX1));
+    return sign * (stepX2 + (absD - 2) * (stepX2 - stepX1));
+  });
+
+  // On mobile, pure 2D translate + scale keeps Retina typography razor-sharp and avoids
+  // iOS/Android 3D border-radius aliasing & mask compositing bottlenecks.
+  const z = useTransform(progress, (p) => {
+    if (isMobile) return 0;
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    if (absD <= 1) return -110 * absD;
+    return -110 - (absD - 1) * 120;
+  });
+
+  const rotateY = useTransform(progress, (p) => {
+    if (isMobile) return 0;
+    const d = getCircularDiff(idx, p, count);
+    const absD = Math.abs(d);
+    const sign = d < 0 ? -1 : 1;
+    if (absD <= 1) return -sign * absD * 24;
+    return -sign * Math.min(36, 24 + (absD - 1) * 12);
+  });
+
+  const scale = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    if (isMobile) {
+      if (absD <= 1) return 1 - absD * 0.1;
+      return Math.max(0.8, 0.9 - (absD - 1) * 0.1);
+    }
+    if (absD <= 1) return 1 - absD * 0.17;
+    return Math.max(0.67, 0.83 - (absD - 1) * 0.16);
+  });
+
+  const opacity = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    if (isMobile) {
+      if (absD <= 1) return 1 - absD * 0.34;
+      if (absD <= 1.85) return 0.66 * (1 - (absD - 1) / 0.85);
+      return 0;
+    }
+    if (absD <= 1) return 1 - absD * 0.12;
+    if (absD <= 2) return 0.88 - (absD - 1) * 0.4;
+    if (absD <= 2.65) return 0.48 * (1 - (absD - 2) / 0.65);
+    return 0;
+  });
+
+  const zIndex = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    return 30 - Math.round(absD * 10);
+  });
+
+  const pointerEvents = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    const maxVisible = isMobile ? 1.45 : 2.35;
+    return absD <= maxVisible ? "auto" : "none";
+  });
+
+  // GPU-composited dark veil instead of expensive CSS filter: brightness()
+  const dimOverlayOpacity = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    return Math.min(0.45, absD * 0.38);
+  });
+
+  // Smooth gold active ring crossfade during swipe
+  const activeBorderOpacity = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    return Math.max(0, 1 - absD * 1.5);
+  });
+
+  // Smoothly slide & illuminate card details on GPU without DOM mount/unmount layout jumps
+  const detailsOpacity = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    return Math.max(0, 1 - absD * 1.35);
+  });
+
+  const contentShiftY = useTransform(progress, (p) => {
+    const absD = Math.abs(getCircularDiff(idx, p, count));
+    const clamped = Math.min(1, absD * 1.15);
+    return clamped * (isMobile ? 96 : 112);
+  });
+
+  return (
+    <motion.div
+      style={{
+        x,
+        z,
+        rotateY,
+        scale,
+        opacity,
+        zIndex,
+        pointerEvents,
+        backfaceVisibility: "hidden",
+        WebkitBackfaceVisibility: "hidden",
+      }}
+      onClick={() => onCardClick(idx)}
+      className="absolute w-[min(78vw,326px)] sm:w-[385px] md:w-[430px] h-[440px] sm:h-[500px] md:h-[535px] rounded-[24px] sm:rounded-[28px] cursor-pointer will-change-transform"
+    >
+      {/* Card Clipping Frame */}
+      <div className="relative h-full w-full rounded-[24px] sm:rounded-[28px] overflow-hidden bg-[#15120f] border border-[#D7C9B4]/30 shadow-[0_18px_44px_rgba(0,0,0,0.48)] sm:shadow-[0_28px_68px_rgba(0,0,0,0.5)] [transform:translateZ(0)]">
+        {/* Photograph */}
+        <Image
+          src={service.image}
+          alt={service.title}
+          fill
+          sizes="(max-width: 640px) 80vw, 430px"
+          draggable={false}
+          priority={idx <= 1 || idx === count - 1}
+          className={`object-cover select-none transition-transform duration-1000 ease-out ${
+            isCenter ? "scale-[1.03]" : "scale-100"
+          }`}
+        />
+
+        {/* Editorial Bottom Scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120f0c] via-[#120f0c]/86 via-52% to-[#120f0c]/10"
+        />
+
+        {/* Inactive Card Dimming Veil (zero CSS filter overhead) */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: dimOverlayOpacity }}
+          className="pointer-events-none absolute inset-0 bg-[#0d0b09]"
+        />
+
+        {/* Top Number & Pause Badge */}
+        <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5">
+          <span className="rounded-full border border-[#B6935B]/60 bg-[#120f0c]/80 px-3 py-1 text-[10px] font-semibold tracking-[0.22em] text-[#EFE6D8]">
+            {service.number}
+          </span>
+          {isCenter && isPaused && (
+            <span className="rounded-full border border-[#B6935B]/60 bg-[#120f0c]/85 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.18em] text-[#DF9926]">
+              Paused · Tap to play
+            </span>
+          )}
+        </div>
+
+        {/* Bottom Editorial Content (GPU-translated, never mounts/unmounts mid-swipe) */}
+        <motion.div
+          style={{ y: contentShiftY }}
+          className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 space-y-2.5 will-change-transform"
+        >
+          <div className="space-y-1">
+            <p className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.25em] text-[#B6935B]">
+              {service.category}
+            </p>
+            <h4 className="font-serif text-[21px] sm:text-[26px] font-light leading-[1.18] text-[#F4ECE0]">
+              {service.title}
+            </h4>
+          </div>
+
+          <motion.div
+            style={{ opacity: detailsOpacity }}
+            className="space-y-2.5 pt-0.5"
+          >
+            <p className="text-[11.5px] sm:text-xs leading-relaxed text-[#D7C9B4]/88 font-light line-clamp-3 sm:line-clamp-none">
+              {service.description}
+            </p>
+            <ul className="space-y-1 border-t border-[#D7C9B4]/15 pt-2 text-[10.5px] sm:text-[11px] text-[#D7C9B4]/80">
+              {service.items.map((point) => (
+                <li key={point} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#B6935B]" />
+                  <span className="line-clamp-1 sm:line-clamp-none">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Smooth Active Gold Highlight Border */}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: activeBorderOpacity }}
+        className="pointer-events-none absolute inset-0 rounded-[24px] sm:rounded-[28px] border-[1.5px] border-[#DF9926] ring-1 ring-[#DF9926]/30"
+      />
+    </motion.div>
+  );
+}
+
 export default function ServicesCoverflow({ services }: ServicesCoverflowProps) {
+  const count = services.length;
   const [activeIndex, setActiveIndex] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(1200);
-  const [dragOffset, setDragOffset] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(390);
+  const [isCoarsePointer, setIsCoarsePointer] = useState(true);
   const [completedOnce, setCompletedOnce] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+
   const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
-  const dragStartXRef = useRef<number | null>(null);
-  const wheelLockRef = useRef<number>(0);
-  const pauseAutoUntilRef = useRef<number>(0);
+  const stageRef = useRef<HTMLDivElement>(null);
 
-  const count = services.length;
+  const progress = useMotionValue(0);
+  const virtualIndexRef = useRef(0);
+  const activeIndexRef = useRef(0);
+  const animControlsRef = useRef<AnimationPlaybackControls | null>(null);
+  const isDraggingRef = useRef(false);
+  const suppressClickUntilRef = useRef(0);
+  const wheelLockRef = useRef(0);
+  const pauseAutoUntilRef = useRef(0);
+  const programmaticScrollUntilRef = useRef(0);
+
   const isMobile = viewportWidth < 640;
   const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
+  // Only pin vertical page scroll on desktop fine-pointer devices; mobile/tablet scroll naturally
+  const enableDesktopPin = !isMobile && !isTablet && !isCoarsePointer;
 
+  const mobileCardWidth = Math.min(326, Math.max(272, viewportWidth * 0.78));
+  const stepX1 = isMobile
+    ? Math.round(mobileCardWidth * 0.94 + 12)
+    : isTablet
+      ? 310
+      : 370;
+  const stepX2 = isMobile ? Math.round(stepX1 * 1.9) : isTablet ? 530 : 650;
+  const stepX1Ref = useRef(stepX1);
   useEffect(() => {
-    const check = () => setViewportWidth(window.innerWidth);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+    stepX1Ref.current = stepX1;
+  }, [stepX1]);
 
-  // Pin Services in viewport on first scroll-through; once finished and scrolled past, unlock for free scrolling
+  // Measure viewport & pointer capability + pre-decode service images for zero-hitch first swipe
   useEffect(() => {
-    if (completedOnce) return;
+    const updateViewport = () => {
+      setViewportWidth(window.innerWidth);
+      setIsCoarsePointer(
+        window.matchMedia?.("(pointer: coarse)").matches ?? window.innerWidth < 1024
+      );
+    };
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+
+    services.forEach((s) => {
+      const img = new window.Image();
+      img.src = s.image;
+      img.decode?.().catch(() => {});
+    });
+
+    return () => window.removeEventListener("resize", updateViewport);
+  }, [services]);
+
+  const animateToVirtual = useCallback(
+    (
+      targetVirtual: number,
+      options?: { velocity?: number; gentle?: boolean; syncScroll?: boolean }
+    ) => {
+      virtualIndexRef.current = targetVirtual;
+      const wrapped = ((targetVirtual % count) + count) % count;
+      activeIndexRef.current = wrapped;
+      setActiveIndex(wrapped);
+
+      animControlsRef.current?.stop();
+      animControlsRef.current = animate(progress, targetVirtual, {
+        type: "spring",
+        stiffness: options?.gentle ? 190 : 310,
+        damping: options?.gentle ? 28 : 34,
+        mass: 0.88,
+        velocity: options?.velocity ?? 0,
+      });
+
+      if (options?.syncScroll && enableDesktopPin && !completedOnce) {
+        const track = trackRef.current;
+        if (track) {
+          const rect = track.getBoundingClientRect();
+          const scrollable = rect.height - window.innerHeight;
+          if (
+            scrollable > 0 &&
+            rect.top <= 10 &&
+            rect.bottom >= window.innerHeight - 10
+          ) {
+            const trackDocTop = rect.top + window.scrollY;
+            const targetY = trackDocTop + ((wrapped + 0.5) / count) * scrollable;
+            programmaticScrollUntilRef.current = Date.now() + 750;
+            window.scrollTo({ top: targetY, behavior: "smooth" });
+          }
+        }
+      }
+    },
+    [completedOnce, count, enableDesktopPin, progress]
+  );
+
+  const goByDelta = useCallback(
+    (delta: number, syncScroll = true) => {
+      pauseAutoUntilRef.current = Date.now() + 5500;
+      animateToVirtual(virtualIndexRef.current + delta, { syncScroll });
+    },
+    [animateToVirtual]
+  );
+
+  const jumpToServiceIndex = useCallback(
+    (targetIdx: number) => {
+      pauseAutoUntilRef.current = Date.now() + 5500;
+      const currentWrapped = ((virtualIndexRef.current % count) + count) % count;
+      const delta = getShortestDelta(currentWrapped, targetIdx, count);
+      if (delta === 0) return;
+      animateToVirtual(virtualIndexRef.current + delta, { syncScroll: true });
+    },
+    [animateToVirtual, count]
+  );
+
+  // Desktop-only scroll-pinning on first pass (never hijacks mobile/touch scrolling)
+  useEffect(() => {
+    if (!enableDesktopPin || completedOnce) return;
 
     const handleScroll = () => {
+      if (isDraggingRef.current) return;
+      if (Date.now() < programmaticScrollUntilRef.current) return;
+
       const track = trackRef.current;
       const sticky = stickyRef.current;
       if (!track) return;
@@ -51,20 +379,25 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
       const scrollable = rect.height - window.innerHeight;
       if (scrollable <= 0) return;
 
-      const progress = Math.max(0, Math.min(0.9999, -rect.top / scrollable));
-      const targetIdx = Math.floor(progress * count);
-      pauseAutoUntilRef.current = Date.now() + 1800;
-      setActiveIndex(targetIdx);
+      if (rect.top <= 4 && rect.bottom >= window.innerHeight - 8) {
+        const scrollRatio = Math.max(0, Math.min(0.9999, -rect.top / scrollable));
+        const targetIdx = Math.floor(scrollRatio * count);
+        const currentWrapped = ((virtualIndexRef.current % count) + count) % count;
+        if (targetIdx !== currentWrapped) {
+          pauseAutoUntilRef.current = Date.now() + 2200;
+          const delta = getShortestDelta(currentWrapped, targetIdx, count);
+          animateToVirtual(virtualIndexRef.current + delta, { syncScroll: false });
+        }
+      }
 
-      // Once user finishes all slides and scrolls past the bottom of the pin track, collapse the extra track height seamlessly
       if (rect.bottom <= window.innerHeight + 4) {
         const oldHeight = rect.height;
         const newHeight = sticky ? sticky.offsetHeight : window.innerHeight;
-        const delta = Math.max(0, oldHeight - newHeight);
+        const heightDelta = Math.max(0, oldHeight - newHeight);
         setCompletedOnce(true);
-        if (delta > 0) {
+        if (heightDelta > 0) {
           requestAnimationFrame(() => {
-            window.scrollTo(0, Math.max(0, window.scrollY - delta));
+            window.scrollTo(0, Math.max(0, window.scrollY - heightDelta));
           });
         }
       }
@@ -77,42 +410,261 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
     };
-  }, [count, completedOnce]);
+  }, [animateToVirtual, completedOnce, count, enableDesktopPin]);
 
-  // Gentle 4.5s auto-advance (right-to-left) when not paused or hovered
-  const [isHovered, setIsHovered] = useState(false);
+  // Gentle 4.5s auto-advance when visible and idle
   useEffect(() => {
     if (isPaused || isHovered) return;
     const timer = window.setInterval(() => {
+      if (isDraggingRef.current) return;
+      if (typeof document !== "undefined" && document.hidden) return;
       if (Date.now() < pauseAutoUntilRef.current) return;
-      const track = trackRef.current;
-      if (!track) return;
-      const rect = track.getBoundingClientRect();
-      const inView = rect.top < window.innerHeight && rect.bottom > 0;
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.1;
       if (!inView) return;
-      setActiveIndex((i) => (i + 1) % count);
+      animateToVirtual(virtualIndexRef.current + 1, {
+        gentle: true,
+        syncScroll: false,
+      });
     }, 4500);
     return () => window.clearInterval(timer);
-  }, [count, isPaused, isHovered]);
+  }, [animateToVirtual, isHovered, isPaused]);
 
-  const jumpToIndex = (nextIdx: number) => {
-    pauseAutoUntilRef.current = Date.now() + 5000;
-    const clamped = ((nextIdx % count) + count) % count;
-    setActiveIndex(clamped);
+  // Native non-passive touch handler for 1:1 120fps horizontal swipe + conflict-free vertical page scroll
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
 
-    const track = trackRef.current;
-    if (!track) return;
-    const rect = track.getBoundingClientRect();
-    const scrollable = rect.height - window.innerHeight;
-    if (scrollable > 0 && rect.top <= 10 && rect.bottom >= window.innerHeight - 10) {
-      const trackDocTop = rect.top + window.scrollY;
-      const targetY = trackDocTop + ((clamped + 0.5) / count) * scrollable;
-      window.scrollTo({ top: targetY, behavior: "smooth" });
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let velocityPxPerMs = 0;
+    let startProgress = 0;
+    let axis: "x" | "y" | null = null;
+    let activeTouchId: number | null = null;
+
+    const findTouch = (touches: TouchList, id: number | null): Touch | null => {
+      if (id === null) return touches[0] ?? null;
+      for (let i = 0; i < touches.length; i++) {
+        if (touches[i].identifier === id) return touches[i];
+      }
+      return null;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      activeTouchId = t.identifier;
+      startX = t.clientX;
+      startY = t.clientY;
+      lastX = t.clientX;
+      lastTime = performance.now();
+      velocityPxPerMs = 0;
+      axis = null;
+
+      animControlsRef.current?.stop();
+      startProgress = progress.get();
+      pauseAutoUntilRef.current = Date.now() + 6000;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const t = findTouch(e.touches, activeTouchId);
+      if (!t) return;
+
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      if (axis === null) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        if (axis === "y") {
+          isDraggingRef.current = false;
+          // Restore nearest slot if caught slightly mid-spring
+          const snapTarget = Math.round(startProgress);
+          if (Math.abs(progress.get() - snapTarget) > 0.001) {
+            animateToVirtual(snapTarget, { syncScroll: false });
+          }
+          return;
+        }
+        isDraggingRef.current = true;
+      }
+
+      if (axis !== "x") return;
+
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+
+      const now = performance.now();
+      const dt = now - lastTime;
+      if (dt > 0) {
+        const instantVel = (t.clientX - lastX) / dt;
+        velocityPxPerMs = velocityPxPerMs * 0.35 + instantVel * 0.65;
+        lastX = t.clientX;
+        lastTime = now;
+      }
+
+      const span = Math.max(180, stepX1Ref.current);
+      const nextProgress = startProgress - dx / span;
+      progress.set(nextProgress);
+
+      const liveWrapped = ((Math.round(nextProgress) % count) + count) % count;
+      if (liveWrapped !== activeIndexRef.current) {
+        activeIndexRef.current = liveWrapped;
+        setActiveIndex(liveWrapped);
+      }
+    };
+
+    const finishTouch = () => {
+      activeTouchId = null;
+      if (axis !== "x") {
+        axis = null;
+        isDraggingRef.current = false;
+        return;
+      }
+
+      axis = null;
+      isDraggingRef.current = false;
+      suppressClickUntilRef.current = Date.now() + 80;
+      pauseAutoUntilRef.current = Date.now() + 6000;
+
+      const now = performance.now();
+      const effectiveVelPxPerSec =
+        now - lastTime > 95 ? 0 : velocityPxPerMs * 1000;
+      const span = Math.max(180, stepX1Ref.current);
+      const vProgress = -effectiveVelPxPerSec / span;
+
+      const currentProgress = progress.get();
+      const baseIndex = Math.round(startProgress);
+      const deltaProgress = currentProgress - baseIndex;
+
+      let targetVirtual = baseIndex;
+      if (Math.abs(deltaProgress) > 0.85) {
+        targetVirtual = Math.round(currentProgress + vProgress * 0.16);
+      } else if (deltaProgress > 0.14 || vProgress > 0.42) {
+        targetVirtual = baseIndex + 1;
+      } else if (deltaProgress < -0.14 || vProgress < -0.42) {
+        targetVirtual = baseIndex - 1;
+      }
+
+      animateToVirtual(targetVirtual, {
+        velocity: vProgress,
+        syncScroll: false,
+      });
+    };
+
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    stage.addEventListener("touchend", finishTouch, { passive: true });
+    stage.addEventListener("touchcancel", finishTouch, { passive: true });
+
+    return () => {
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", finishTouch);
+      stage.removeEventListener("touchcancel", finishTouch);
+    };
+  }, [animateToVirtual, count, progress]);
+
+  // Desktop mouse drag support
+  const mouseDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    lastX: number;
+    lastTime: number;
+    velocityPxPerMs: number;
+    startProgress: number;
+    moved: boolean;
+  } | null>(null);
+
+  const handleMousePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    animControlsRef.current?.stop();
+    pauseAutoUntilRef.current = Date.now() + 6000;
+    mouseDragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      velocityPxPerMs: 0,
+      startProgress: progress.get(),
+      moved: false,
+    };
+  };
+
+  const handleMousePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = mouseDragRef.current;
+    if (!state || e.pointerId !== state.pointerId) return;
+    const dx = e.clientX - state.startX;
+
+    if (!state.moved) {
+      if (Math.abs(dx) < 5) return;
+      state.moved = true;
+      isDraggingRef.current = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+
+    const now = performance.now();
+    const dt = now - state.lastTime;
+    if (dt > 0) {
+      const instantVel = (e.clientX - state.lastX) / dt;
+      state.velocityPxPerMs = state.velocityPxPerMs * 0.35 + instantVel * 0.65;
+      state.lastX = e.clientX;
+      state.lastTime = now;
+    }
+
+    const span = Math.max(220, stepX1);
+    const nextProgress = state.startProgress - dx / span;
+    progress.set(nextProgress);
+
+    const liveWrapped = ((Math.round(nextProgress) % count) + count) % count;
+    if (liveWrapped !== activeIndexRef.current) {
+      activeIndexRef.current = liveWrapped;
+      setActiveIndex(liveWrapped);
     }
   };
 
-  const goPrev = () => jumpToIndex(activeIndex - 1);
-  const goNext = () => jumpToIndex(activeIndex + 1);
+  const handleMousePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = mouseDragRef.current;
+    if (!state || e.pointerId !== state.pointerId) return;
+    mouseDragRef.current = null;
+
+    if (!state.moved) {
+      isDraggingRef.current = false;
+      return;
+    }
+
+    isDraggingRef.current = false;
+    suppressClickUntilRef.current = Date.now() + 80;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+
+    const now = performance.now();
+    const effectiveVelPxPerSec =
+      now - state.lastTime > 95 ? 0 : state.velocityPxPerMs * 1000;
+    const span = Math.max(220, stepX1);
+    const vProgress = -effectiveVelPxPerSec / span;
+
+    const currentProgress = progress.get();
+    const baseIndex = Math.round(state.startProgress);
+    const deltaProgress = currentProgress - baseIndex;
+
+    let targetVirtual = baseIndex;
+    if (Math.abs(deltaProgress) > 0.85) {
+      targetVirtual = Math.round(currentProgress + vProgress * 0.16);
+    } else if (deltaProgress > 0.14 || vProgress > 0.42) {
+      targetVirtual = baseIndex + 1;
+    } else if (deltaProgress < -0.14 || vProgress < -0.42) {
+      targetVirtual = baseIndex - 1;
+    }
+
+    animateToVirtual(targetVirtual, {
+      velocity: vProgress,
+      syncScroll: true,
+    });
+  };
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 15) {
@@ -121,60 +673,48 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
     const now = Date.now();
     if (now - wheelLockRef.current < 320) return;
     wheelLockRef.current = now;
-    if (e.deltaX > 0) goNext();
-    else goPrev();
+    if (e.deltaX > 0) goByDelta(1);
+    else goByDelta(-1);
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    dragStartXRef.current = e.clientX;
-    setDragOffset(0);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    const dx = e.clientX - dragStartXRef.current;
-    setDragOffset(Math.max(-90, Math.min(90, dx * 0.45)));
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    const dx = e.clientX - dragStartXRef.current;
-    dragStartXRef.current = null;
-    setDragOffset(0);
-    if (Math.abs(dx) < 32) return;
-    if (dx < 0) goNext();
-    else goPrev();
-  };
-
-  const getOffset = (idx: number) => {
-    let diff = idx - activeIndex;
-    if (diff > count / 2) diff -= count;
-    if (diff < -count / 2) diff += count;
-    return diff;
-  };
+  const handleCardClick = useCallback(
+    (idx: number) => {
+      if (Date.now() < suppressClickUntilRef.current) return;
+      const currentWrapped = ((virtualIndexRef.current % count) + count) % count;
+      const delta = getShortestDelta(currentWrapped, idx, count);
+      if (delta === 0) {
+        setIsPaused((p) => !p);
+      } else {
+        setIsPaused(false);
+        pauseAutoUntilRef.current = Date.now() + 5500;
+        animateToVirtual(virtualIndexRef.current + delta, { syncScroll: true });
+      }
+    },
+    [animateToVirtual, count]
+  );
 
   const activeService = services[activeIndex];
-  const stepX1 = isMobile ? 185 : isTablet ? 310 : 370;
-  const stepX2 = isMobile ? 310 : isTablet ? 530 : 650;
 
   return (
     <div
-      ref={sectionRef(trackRef)}
-      style={completedOnce ? undefined : { height: `${count * 55}vh` }}
+      ref={trackRef}
+      style={
+        enableDesktopPin && !completedOnce
+          ? { height: `${count * 52}vh` }
+          : undefined
+      }
       className="relative w-full"
     >
       <div
         ref={stickyRef}
         onWheel={handleWheel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
         className={`${
-          completedOnce ? "relative py-6" : "sticky top-0 min-h-screen pt-20 pb-6"
-        } flex flex-col justify-center select-none space-y-4`}
+          enableDesktopPin && !completedOnce
+            ? "sticky top-0 min-h-screen pt-20 pb-6"
+            : "relative py-2 sm:py-6"
+        } flex flex-col justify-center select-none space-y-5 sm:space-y-4`}
       >
-        {/* Header pinned cleanly below Navbar */}
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#D7C9B4]/15 pb-3">
           <div className="space-y-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
@@ -185,226 +725,134 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
             </h3>
           </div>
           <p className="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#D7C9B4]/60">
-            Swipe or scroll · {activeIndex + 1} / {count}
+            {isMobile ? "Swipe to explore" : "Swipe or scroll"} · {activeIndex + 1} /{" "}
+            {count}
           </p>
         </div>
 
-        {/* 3D Curved Museum Coverflow Stage (soft edge fade + guaranteed rounded corners on iOS/mobile) */}
+        {/* Coverflow / Mobile Peek Stage */}
         <div
+          ref={stageRef}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="relative -mx-6 sm:mx-0 h-[445px] sm:h-[540px] md:h-[580px] w-[calc(100%+3rem)] sm:w-full overflow-hidden flex items-center justify-center touch-pan-y cursor-grab active:cursor-grabbing"
-          style={{
-            perspective: "1300px",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+          onPointerDown={handleMousePointerDown}
+          onPointerMove={handleMousePointerMove}
+          onPointerUp={handleMousePointerUp}
+          onPointerCancel={handleMousePointerUp}
+          tabIndex={0}
+          aria-roledescription="carousel"
+          aria-label="Our Services in Detail"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              goByDelta(1);
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              goByDelta(-1);
+            }
           }}
+          className="relative -mx-6 sm:mx-0 h-[456px] sm:h-[545px] md:h-[580px] w-[calc(100%+3rem)] sm:w-full overflow-hidden flex items-center justify-center touch-pan-y cursor-grab active:cursor-grabbing focus:outline-none"
+          style={isMobile ? undefined : { perspective: "1300px" }}
         >
-          {services.map((service, idx) => {
-            const d = getOffset(idx);
-            const absD = Math.abs(d);
-            const isCenter = d === 0;
-            const visible = isMobile ? absD <= 1 : absD <= 2;
+          {services.map((service, idx) => (
+            <CoverflowCard
+              key={service.number}
+              service={service}
+              idx={idx}
+              count={count}
+              progress={progress}
+              isMobile={isMobile}
+              stepX1={stepX1}
+              stepX2={stepX2}
+              isCenter={idx === activeIndex}
+              isPaused={isPaused}
+              onCardClick={handleCardClick}
+            />
+          ))}
 
-            const baseShift =
-              absD === 0 ? 0 : absD === 1 ? Math.sign(d) * stepX1 : Math.sign(d) * stepX2;
-            const xShift = baseShift + dragOffset * (isCenter ? 1 : 0.7);
-            const zShift = absD === 0 ? (isMobile ? 45 : 90) : absD === 1 ? -75 : -200;
-            // Concave gallery arc: side cards angle inward toward the center
-            const rotY = d === 0 ? 0 : Math.sign(d) * -(isMobile ? 22 : absD === 1 ? 26 : 38);
-            const scale = absD === 0 ? 1 : absD === 1 ? (isMobile ? 0.78 : 0.82) : 0.66;
-            const opacity = !visible ? 0 : absD === 0 ? 1 : absD === 1 ? (isMobile ? 0.75 : 0.88) : 0.5;
-
-            return (
-              <motion.div
-                key={service.number}
-                initial={false}
-                animate={{
-                  x: xShift,
-                  z: zShift,
-                  rotateY: rotY,
-                  scale,
-                  opacity,
-                }}
-                transition={{
-                  duration: dragOffset !== 0 ? 0.12 : 0.85,
-                  ease: [0.65, 0, 0.35, 1],
-                }}
-                onClick={() => {
-                  if (Math.abs(dragOffset) >= 6) return;
-                  if (isCenter) {
-                    setIsPaused((p) => !p);
-                  } else {
-                    setIsPaused(false);
-                    jumpToIndex(idx);
-                  }
-                }}
-                style={{
-                  zIndex: 30 - absD * 10,
-                  pointerEvents: visible ? "auto" : "none",
-                }}
-                className={`absolute w-[262px] sm:w-[385px] md:w-[430px] h-[395px] sm:h-[495px] md:h-[535px] rounded-[26px] sm:rounded-[28px] border-[1.5px] shadow-[0_28px_70px_rgba(0,0,0,0.45)] ${
-                  isCenter
-                    ? "border-[#DF9926] ring-1 ring-[#DF9926]/35 cursor-pointer"
-                    : "border-[#D7C9B4]/35 cursor-pointer"
-                }`}
-              >
-                {/* Inner rounded clipper with GPU isolation so motion.img never escapes border-radius on Safari/iOS */}
-                <div
-                  style={{
-                    isolation: "isolate",
-                    transform: "translateZ(0)",
-                    WebkitMaskImage: "-webkit-radial-gradient(white, black)",
-                  }}
-                  className="relative h-full w-full rounded-[25px] sm:rounded-[27px] overflow-hidden"
-                >
-                  {/* Category Photograph with subtle Ken Burns breathing animation on active card */}
-                  <motion.img
-                    src={service.image}
-                    alt={service.title}
-                    draggable={false}
-                    initial={false}
-                    animate={
-                      isCenter
-                        ? {
-                            scale: [1.02, 1.09, 1.02],
-                            x: [0, -8, 0],
-                            y: [0, -5, 0],
-                            filter: "brightness(1)",
-                          }
-                        : {
-                            scale: 1.02,
-                            x: 0,
-                            y: 0,
-                            filter: "brightness(0.75)",
-                          }
-                    }
-                    transition={
-                      isCenter
-                        ? {
-                            scale: { duration: 11, repeat: Infinity, ease: "easeInOut" },
-                            x: { duration: 11, repeat: Infinity, ease: "easeInOut" },
-                            y: { duration: 11, repeat: Infinity, ease: "easeInOut" },
-                            filter: { duration: 0.6, ease: "easeOut" },
-                          }
-                        : { duration: 0.6, ease: "easeOut" }
-                    }
-                    className="absolute inset-0 h-full w-full object-cover will-change-transform"
-                  />
-
-                  {/* Smooth bottom editorial scrim letting top 45% of photo breathe cleanly */}
-                  <div
-                    className={`absolute inset-0 transition-opacity duration-300 ${
-                      isCenter
-                        ? "bg-gradient-to-t from-[#120f0c] via-[#120f0c]/82 via-50% to-transparent"
-                        : "bg-gradient-to-t from-[#120f0c]/95 via-[#120f0c]/45 to-[#120f0c]/15"
-                    }`}
-                  />
-
-                  {/* Top Badge */}
-                  <div className="relative z-10 flex items-center justify-between px-5 sm:px-6 pt-5">
-                    <span className="rounded-full border border-[#B6935B]/60 bg-black/55 backdrop-blur-md px-3 py-1 text-[10px] font-semibold tracking-[0.22em] text-[#D7C9B4]">
-                      {service.number}
-                    </span>
-                    {isCenter && isPaused && (
-                      <span className="rounded-full border border-[#B6935B]/60 bg-black/70 backdrop-blur-md px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.18em] text-[#B6935B]">
-                        Paused · Tap to play
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Bottom Editorial Content */}
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 space-y-2">
-                    <div className="space-y-1">
-                      <p className="text-[9.5px] sm:text-[10px] font-medium uppercase tracking-[0.26em] text-[#B6935B]">
-                        {service.category}
-                      </p>
-                      <h4 className="font-serif text-xl sm:text-[26px] font-light leading-snug text-[#F4ECE0]">
-                        {service.title}
-                      </h4>
-                    </div>
-
-                    {isCenter && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.28 }}
-                        className="space-y-2 pt-0.5"
-                      >
-                        <p className="text-[11px] sm:text-xs leading-relaxed text-[#D7C9B4]/85 font-light">
-                          {service.description}
-                        </p>
-                        <ul className="hidden sm:block space-y-1 border-t border-[#D7C9B4]/15 pt-2 text-[11px] text-[#D7C9B4]/80">
-                          {service.items.map((point) => (
-                            <li key={point} className="flex items-start gap-2">
-                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#B6935B]" />
-                              <span>{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+          {/* Desktop subtle edge vignette overlays (GPU-friendly replacement for CSS mask-image on 3D perspective stage) */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 z-40 w-14 bg-gradient-to-r from-[#181512] to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 z-40 w-14 bg-gradient-to-l from-[#181512] to-transparent"
+          />
         </div>
 
-        {/* Glassmorphic Pill Controls + Dots */}
-        <div className="flex flex-col items-center gap-2.5">
-          <div className="inline-flex items-center gap-3 sm:gap-4 rounded-full border border-[#D7C9B4]/20 bg-[#241F1B]/90 backdrop-blur-xl px-3 py-2 text-[#EFE6D8] shadow-lg">
+        {/* Controls + Pagination Dots */}
+        <div className="flex flex-col items-center gap-2">
+          <div className="inline-flex items-center gap-2.5 sm:gap-4 rounded-full border border-[#D7C9B4]/20 bg-[#241F1B]/95 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[#EFE6D8] shadow-lg">
             <button
               type="button"
-              onClick={goPrev}
+              onClick={() => goByDelta(-1)}
               aria-label="Previous service"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D7C9B4]/20 bg-white/5 hover:border-[#B6935B] hover:text-[#B6935B] transition cursor-pointer"
+              className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-[#D7C9B4]/20 bg-white/5 active:scale-95 hover:border-[#B6935B] hover:text-[#B6935B] transition cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 18l-6-6 6-6"
+                />
               </svg>
             </button>
 
-            <span className="min-w-[175px] sm:min-w-[240px] text-center text-[11px] font-medium uppercase tracking-[0.2em] text-[#EFE6D8] truncate px-1">
+            <span className="min-w-[180px] sm:min-w-[240px] text-center text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#EFE6D8] truncate px-1">
               {activeService.category}
             </span>
 
             <button
               type="button"
-              onClick={goNext}
+              onClick={() => goByDelta(1)}
               aria-label="Next service"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D7C9B4]/20 bg-white/5 hover:border-[#B6935B] hover:text-[#B6935B] transition cursor-pointer"
+              className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-[#D7C9B4]/20 bg-white/5 active:scale-95 hover:border-[#B6935B] hover:text-[#B6935B] transition cursor-pointer"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 18l6-6-6-6"
+                />
               </svg>
             </button>
           </div>
 
-          {/* Pagination Dots */}
-          <div className="flex items-center gap-2">
+          {/* Pagination Dots with comfortable mobile tap targets */}
+          <div className="flex items-center gap-0.5">
             {services.map((s, idx) => (
               <button
                 key={s.number}
                 type="button"
                 aria-label={`Go to ${s.title}`}
-                onClick={() => jumpToIndex(idx)}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === activeIndex
-                    ? "w-6 bg-[#B6935B]"
-                    : "w-2 bg-[#D7C9B4]/25 hover:bg-[#D7C9B4]/45"
-                }`}
-              />
+                onClick={() => jumpToServiceIndex(idx)}
+                className="group py-2 px-1 cursor-pointer focus:outline-none"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-300 ${
+                    idx === activeIndex
+                      ? "w-6 bg-[#B6935B]"
+                      : "w-2 bg-[#D7C9B4]/25 group-hover:bg-[#D7C9B4]/50"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
       </div>
     </div>
   );
-}
-
-function sectionRef(ref: React.RefObject<HTMLDivElement | null>) {
-  return ref;
 }
