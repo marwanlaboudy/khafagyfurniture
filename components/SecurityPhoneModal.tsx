@@ -17,7 +17,7 @@ const CAMERAS: CameraFeed[] = [
     id: "cam-01",
     code: "CAM 01",
     label: "Front Gate & Facade",
-    src: "/assets/transition/villa-final-hq.webp",
+    src: "/images/cameras/cam-01-front-door.jpg",
     status: "PERIMETER SECURE",
   },
   {

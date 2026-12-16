@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import Image from "next/image";
 import {
+  AnimatePresence,
   animate,
   motion,
   useMotionValue,
@@ -19,6 +20,7 @@ export interface ServiceItem {
   description: string;
   items: string[];
   image: string;
+  video?: string;
 }
 
 interface ServicesCoverflowProps {
@@ -47,7 +49,9 @@ interface CoverflowCardProps {
   stepX2: number;
   isCenter: boolean;
   isPaused: boolean;
+  isAr: boolean;
   onCardClick: (idx: number) => void;
+  onSeeVideo: (service: ServiceItem) => void;
 }
 
 function CoverflowCard({
@@ -60,7 +64,9 @@ function CoverflowCard({
   stepX2,
   isCenter,
   isPaused,
+  isAr,
   onCardClick,
+  onSeeVideo,
 }: CoverflowCardProps) {
   const x = useTransform(progress, (p) => {
     const d = getCircularDiff(idx, p, count);
@@ -232,6 +238,27 @@ function CoverflowCard({
                 </li>
               ))}
             </ul>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSeeVideo(service);
+                }}
+                className="inline-flex items-center gap-2 rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-[#DF9926]/30 hover:border-[#DF9926] transition cursor-pointer"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-3 w-3 text-[#DF9926]"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <span>{isAr ? "شاهد الفيديو" : "See Video"}</span>
+              </button>
+            </div>
           </motion.div>
         </motion.div>
       </div>
@@ -248,7 +275,18 @@ function CoverflowCard({
 
 export default function ServicesCoverflow({ services }: ServicesCoverflowProps) {
   const { isAr } = useLanguage();
+  const [videoService, setVideoService] = useState<ServiceItem | null>(null);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const [videoStep, setVideoStep] = useState(0);
   const count = services.length;
+
+  useEffect(() => {
+    if (!videoService || videoService.video || !videoPlaying) return;
+    const id = window.setInterval(() => {
+      setVideoStep((s) => (s + 1) % 3);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [videoService, videoPlaying]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(390);
   const [isCoarsePointer, setIsCoarsePointer] = useState(true);
@@ -774,7 +812,13 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
               stepX2={stepX2}
               isCenter={idx === activeIndex}
               isPaused={isPaused}
+              isAr={isAr}
               onCardClick={handleCardClick}
+              onSeeVideo={(s) => {
+                setVideoStep(0);
+                setVideoPlaying(true);
+                setVideoService(s);
+              }}
             />
           ))}
 
@@ -861,6 +905,145 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
           </div>
         </div>
       </div>
+
+      {/* Service Video Showcase Modal */}
+      <AnimatePresence>
+        {videoService && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setVideoService(null)}
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${videoService.title} Video`}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 16 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-[#B6935B]/40 bg-[#161310] text-[#f6f2ea] shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#DF9926]">
+                    {videoService.number} · {videoService.category}
+                  </p>
+                  <h4 className="text-lg sm:text-xl font-light text-white">
+                    {videoService.title}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setVideoService(null)}
+                  aria-label="Close video"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Video Viewport */}
+              <div className="relative aspect-video w-full overflow-hidden bg-black">
+                {videoService.video ? (
+                  <video
+                    src={videoService.video}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <>
+                    <motion.img
+                      key={`${videoService.number}-${videoStep}`}
+                      src={videoService.image}
+                      alt={videoService.title}
+                      initial={{ scale: 1.02, opacity: 0.7 }}
+                      animate={
+                        videoPlaying
+                          ? { scale: 1.12, opacity: 1 }
+                          : { scale: 1.05, opacity: 1 }
+                      }
+                      transition={{ duration: 3.2, ease: "easeOut" }}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20" />
+
+                    {/* Top Showcase Badge */}
+                    <div className="absolute top-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-white/85">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 border border-white/15">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            videoPlaying
+                              ? "bg-[#DF9926] animate-pulse"
+                              : "bg-white/40"
+                          }`}
+                        />
+                        {isAr ? "عرض خدمة FIRST-EB" : "FIRST-EB · Service Reel"}
+                      </span>
+                      <span className="rounded-full bg-black/60 px-2.5 py-1 border border-white/15">
+                        0{videoStep + 1} / 03
+                      </span>
+                    </div>
+
+                    {/* Animated Caption */}
+                    <div className="absolute bottom-4 inset-x-5 space-y-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#DF9926]">
+                        {videoService.category}
+                      </p>
+                      <p className="text-base sm:text-xl font-light text-white">
+                        {videoService.items[videoStep] ?? videoService.description}
+                      </p>
+
+                      {/* Progress Bar + Play/Pause */}
+                      <div className="flex items-center gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setVideoPlaying((p) => !p)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-white hover:bg-white/20 cursor-pointer"
+                        >
+                          {videoPlaying
+                            ? isAr
+                              ? "إيقاف"
+                              : "Pause"
+                            : isAr
+                              ? "تشغيل"
+                              : "Play"}
+                        </button>
+                        <div className="flex-1 grid grid-cols-3 gap-1.5">
+                          {[0, 1, 2].map((i) => (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() => setVideoStep(i)}
+                              aria-label={`Scene ${i + 1}`}
+                              className="h-1.5 rounded-full bg-white/20 overflow-hidden cursor-pointer"
+                            >
+                              <span
+                                className={`block h-full rounded-full transition-all duration-500 ${
+                                  i === videoStep
+                                    ? "w-full bg-[#DF9926]"
+                                    : i < videoStep
+                                      ? "w-full bg-white/60"
+                                      : "w-0"
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

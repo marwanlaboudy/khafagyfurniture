@@ -40,6 +40,7 @@ const SERVICES: ServiceItem[] = [
       "Integrated lighting & architectural detailing",
     ],
     image: "/images/services/02-interior.jpg",
+    video: "/videos/01-interior-design.mp4",
   },
   {
     number: "02",
@@ -53,6 +54,7 @@ const SERVICES: ServiceItem[] = [
       "Clean energy integration for buildings & sites",
     ],
     image: "/images/services/03-solar.jpg",
+    video: "/videos/02-solar.mp4",
   },
   {
     number: "03",
@@ -66,6 +68,7 @@ const SERVICES: ServiceItem[] = [
       "Public access management & perimeter monitoring",
     ],
     image: "/images/services/04-security.jpg",
+    video: "/videos/03-security.mp4",
   },
   {
     number: "04",
@@ -144,6 +147,7 @@ const SERVICES_AR: ServiceItem[] = [
       "إضاءة متكاملة وتفاصيل معمارية دقيقة",
     ],
     image: "/images/services/02-interior.jpg",
+    video: "/videos/01-interior-design.mp4",
   },
   {
     number: "02",
@@ -157,6 +161,7 @@ const SERVICES_AR: ServiceItem[] = [
       "دمج الطاقة النظيفة للمباني والمواقع",
     ],
     image: "/images/services/03-solar.jpg",
+    video: "/videos/02-solar.mp4",
   },
   {
     number: "03",
@@ -170,6 +175,7 @@ const SERVICES_AR: ServiceItem[] = [
       "إدارة الدخول العام ومراقبة المحيط",
     ],
     image: "/images/services/04-security.jpg",
+    video: "/videos/03-security.mp4",
   },
   {
     number: "04",

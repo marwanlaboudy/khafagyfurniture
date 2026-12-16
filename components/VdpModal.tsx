@@ -346,8 +346,8 @@ export default function VdpModal({ open, onClose }: VdpModalProps) {
                     {tab === "live" && (
                       <div className="relative h-full w-full bg-black">
                         <img
-                          src="/assets/transition/villa-final-hq.webp"
-                          alt="Front Gate Live View"
+                          src="/images/cameras/cam-01-front-door.jpg"
+                          alt="Front Door Live View"
                           className="h-full w-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/45" />

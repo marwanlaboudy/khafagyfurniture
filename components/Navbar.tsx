@@ -85,9 +85,13 @@ export default function Navbar() {
           className="flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-white/25 bg-white/[0.08] px-4 sm:px-7 py-2.5 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.18)]"
         >
           {/* Left: Brand */}
-          <Link href="/" className="flex items-center shrink-0" dir="ltr">
-            <span className="font-serif text-xl sm:text-[26px] font-light tracking-[0.2em] text-[#f6f2ea]">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0" dir="ltr">
+            <span className="font-serif text-lg sm:text-[26px] font-light tracking-[0.16em] sm:tracking-[0.2em] text-[#f6f2ea]">
               FIRST-EB
+            </span>
+            <span className="block h-3.5 sm:h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
+            <span className="inline-block text-[7.5px] sm:text-[9.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f3b64a] whitespace-nowrap">
+              {isAr ? "عمارة وتصميم ذكي" : "Architecture & Design"}
             </span>
           </Link>
 
@@ -202,21 +206,23 @@ export default function Navbar() {
               exit={{ x: isAr ? "-100%" : "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
               aria-label={isAr ? "القائمة الجانبية" : "Mobile navigation"}
-              className={`fixed top-0 bottom-0 w-[min(78vw,300px)] bg-white/[0.08] backdrop-blur-2xl p-6 flex flex-col justify-between shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] ${
+              className={`fixed top-0 bottom-0 w-[min(78vw,300px)] bg-white/[0.08] backdrop-blur-2xl p-6 flex flex-col justify-between overflow-y-auto shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] ${
                 isAr
                   ? "left-0 border-r border-white/20"
                   : "right-0 border-l border-white/20"
               }`}
             >
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {/* Sidebar Header */}
                 <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                  <span
-                    dir="ltr"
-                    className="font-serif text-xl font-light tracking-[0.2em] text-[#f6f2ea]"
-                  >
-                    FIRST-EB
-                  </span>
+                  <div dir="ltr">
+                    <span className="block font-serif text-xl font-light tracking-[0.2em] text-[#f6f2ea]">
+                      FIRST-EB
+                    </span>
+                    <span className="block mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#f3b64a]">
+                      {isAr ? "عمارة وتصميم ذكي" : "Architecture & Design"}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setMobileOpen(false)}
@@ -237,8 +243,8 @@ export default function Navbar() {
                   </button>
                 </div>
 
-                {/* Sidebar Links */}
-                <ul className="flex flex-col gap-3">
+                {/* Sidebar Links + Primary Actions grouped cleanly */}
+                <ul className="flex flex-col gap-2.5">
                   <li>
                     <Link
                       href="/projects"
@@ -282,29 +288,35 @@ export default function Navbar() {
                     </Link>
                   </li>
                 </ul>
+
+                <div className="space-y-2.5 border-t border-white/15 pt-5">
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/30 transition"
+                  >
+                    {isAr ? "تواصل معنا" : "Contact Us"}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toggleLang();
+                      setMobileOpen(false);
+                    }}
+                    className="w-full flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 transition cursor-pointer"
+                  >
+                    {isAr ? "English (EN)" : "العربية"}
+                  </button>
+                </div>
               </div>
 
-              {/* Sidebar Footer Actions */}
-              <div className="space-y-3 border-t border-white/15 pt-5">
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/30 transition"
-                >
-                  {isAr ? "تواصل معنا" : "Contact Us"}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    toggleLang();
-                    setMobileOpen(false);
-                  }}
-                  className="w-full flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 transition cursor-pointer"
-                >
-                  {isAr ? "English (EN)" : "العربية"}
-                </button>
+              {/* Subtle Brand Footer */}
+              <div className="pt-6 border-t border-white/10 text-[10px] uppercase tracking-[0.2em] text-[#f6f2ea]/55">
+                {isAr
+                  ? "فيرست إليمنت بيلدرز · حلول متكاملة"
+                  : "First Element Builders"}
               </div>
             </motion.aside>
           </motion.div>

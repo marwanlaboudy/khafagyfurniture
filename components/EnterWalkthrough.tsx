@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import VdpModal from "@/components/VdpModal";
+import AutomatedGatesModal from "@/components/AutomatedGatesModal";
 
 export const BRIDGE_FRAMES = 36;
 export const WALKTHROUGH_START_FRAME = 13; // Skip first 12 walkthrough frames
@@ -63,6 +64,7 @@ export default function EnterWalkthrough({
   const [isInsideHouse, setIsInsideHouse] = useState(skipToEnd);
   const [showSmartHome, setShowSmartHome] = useState(false);
   const [showVdp, setShowVdp] = useState(false);
+  const [showGates, setShowGates] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
   const [aboutScrollFade, setAboutScrollFade] = useState(1);
   const [isCoveredByAbout, setIsCoveredByAbout] = useState(false);
@@ -83,7 +85,7 @@ export default function EnterWalkthrough({
   const rotateY = useSpring(rawRotY, springCfg);
 
   useEffect(() => {
-    if (stage !== "done") {
+    if (stage !== "done" || isMobilePortrait || window.innerWidth < 768) {
       rawX.set(0);
       rawY.set(0);
       rawRotX.set(0);
@@ -91,24 +93,14 @@ export default function EnterWalkthrough({
       return;
     }
 
-    const applyCoords = (clientX: number, clientY: number) => {
-      if (isCoveredByAboutRef.current) return;
-      const nx = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || isCoveredByAboutRef.current) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
       rawX.set(-nx * 12);
       rawY.set(-ny * 9);
       rawRotY.set(nx * 1.8);
       rawRotX.set(-ny * 1.5);
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      applyCoords(e.clientX, e.clientY);
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        applyCoords(e.touches[0].clientX, e.touches[0].clientY);
-      }
     };
 
     const handlePointerLeave = () => {
@@ -118,47 +110,13 @@ export default function EnterWalkthrough({
       rawRotY.set(0);
     };
 
-    let baseGamma: number | null = null;
-    let baseBeta: number | null = null;
-    const handleDeviceOrientation = (e: DeviceOrientationEvent) => {
-      if (isCoveredByAboutRef.current) return;
-      if (e.gamma == null || e.beta == null) return;
-      if (baseGamma === null) baseGamma = e.gamma;
-      if (baseBeta === null) baseBeta = e.beta;
-      const nx = Math.max(-1, Math.min(1, (e.gamma - baseGamma) / 18));
-      const ny = Math.max(-1, Math.min(1, (e.beta - baseBeta) / 18));
-      rawX.set(-nx * 12);
-      rawY.set(-ny * 9);
-      rawRotY.set(nx * 1.8);
-      rawRotX.set(-ny * 1.5);
-    };
-
-    // Request iOS Safari DeviceOrientation permission on first tap inside the house
-    const requestTiltPermission = () => {
-      const DOE = window.DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<"granted" | "denied">;
-      };
-      if (DOE && typeof DOE.requestPermission === "function") {
-        DOE.requestPermission().catch(() => {});
-      }
-    };
-
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    window.addEventListener("touchstart", handleTouchMove, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
-    window.addEventListener("deviceorientation", handleDeviceOrientation, {
-      passive: true,
-    });
-    window.addEventListener("touchend", requestTiltPermission, { once: true, passive: true });
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("touchstart", handleTouchMove);
-      window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
-      window.removeEventListener("deviceorientation", handleDeviceOrientation);
-      window.removeEventListener("touchend", requestTiltPermission);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, rawX, rawY, rawRotX, rawRotY]);
   const firstDrawnRef = useRef(false);
   const isInsideHouseRef = useRef(false);
@@ -479,18 +437,22 @@ export default function EnterWalkthrough({
       style={{ visibility: isCoveredByAbout ? "hidden" : "visible" }}
       className="fixed inset-0 z-40 overflow-hidden bg-[#0D0D0D]"
     >
-      {/* 3D cursor-reactive scene wrapper (canvas + lights-off layer + woman hotspot) */}
+      {/* 3D cursor-reactive scene wrapper on desktop; fixed photo on mobile */}
       <motion.div
         initial={false}
-        animate={{ scale: stage === "done" ? 1.09 : 1 }}
+        animate={{ scale: stage === "done" && !isMobilePortrait ? 1.09 : 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        style={{
-          x: parallaxX,
-          y: parallaxY,
-          rotateX,
-          rotateY,
-          transformPerspective: 1200,
-        }}
+        style={
+          isMobilePortrait
+            ? undefined
+            : {
+                x: parallaxX,
+                y: parallaxY,
+                rotateX,
+                rotateY,
+                transformPerspective: 1200,
+              }
+        }
         className="fixed inset-0 w-full h-full will-change-transform"
       >
         {/* Walkthrough canvas */}
@@ -730,24 +692,54 @@ export default function EnterWalkthrough({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowVdp(false);
-                    setShowSmartHome((v) => !v);
-                  }}
-                  className={`inline-flex items-center gap-2.5 rounded-full border backdrop-blur-xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] transition cursor-pointer ${
-                    showSmartHome
-                      ? "border-[#DF9926] bg-[#2e2211]/90 text-[#DF9926] shadow-[0_0_24px_rgba(223,153,38,0.28)]"
-                      : "border-[#DF9926]/70 bg-[#261c0f]/80 text-[#DF9926] shadow-[0_0_18px_rgba(223,153,38,0.16)] hover:border-[#DF9926] hover:bg-[#2e2211]/90"
-                  }`}
-                >
-                  <span className="relative flex h-3 w-3 items-center justify-center" aria-hidden="true">
-                    <span className="absolute inset-0 rounded-full bg-[#DF9926]/30 animate-ping" />
-                    <span className="relative h-2 w-2 rounded-full bg-[#DF9926] shadow-[0_0_8px_rgba(223,153,38,0.9)]" />
-                  </span>
-                  {isAr ? "جرّب الإضاءة الذكية" : "Try Smart Lighting"}
-                </button>
+                <div className="flex flex-col items-start gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowVdp(false);
+                      setShowGates(false);
+                      setShowSmartHome((v) => !v);
+                    }}
+                    className={`inline-flex items-center gap-2.5 rounded-full border backdrop-blur-xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] transition cursor-pointer ${
+                      showSmartHome
+                        ? "border-[#DF9926] bg-[#2e2211]/90 text-[#DF9926] shadow-[0_0_24px_rgba(223,153,38,0.28)]"
+                        : "border-[#DF9926]/70 bg-[#261c0f]/80 text-[#DF9926] shadow-[0_0_18px_rgba(223,153,38,0.16)] hover:border-[#DF9926] hover:bg-[#2e2211]/90"
+                    }`}
+                  >
+                    <span className="relative flex h-3 w-3 items-center justify-center" aria-hidden="true">
+                      <span className="absolute inset-0 rounded-full bg-[#DF9926]/30 animate-ping" />
+                      <span className="relative h-2 w-2 rounded-full bg-[#DF9926] shadow-[0_0_8px_rgba(223,153,38,0.9)]" />
+                    </span>
+                    {isAr ? "جرّب الإضاءة الذكية" : "Try Smart Lighting"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowSmartHome(false);
+                      setShowVdp(false);
+                      setShowGates(true);
+                    }}
+                    className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#141210]/85 backdrop-blur-xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#f6f2ea] shadow-[0_8px_30px_rgba(0,0,0,0.45)] hover:border-[#DF9926]/60 hover:bg-[#1e1a15]/90 transition cursor-pointer"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5 text-[#DF9926]"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 20V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14" />
+                      <path d="M3 12h18" />
+                      <path d="M9 4v16" />
+                      <path d="M15 4v16" />
+                    </svg>
+                    {isAr ? "البوابات الآلية" : "Automated Gates"}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </>
@@ -920,6 +912,12 @@ export default function EnterWalkthrough({
       <VdpModal
         open={isInsideHouse && !hideOverlayText && showVdp}
         onClose={() => setShowVdp(false)}
+      />
+
+      {/* Interactive Automated Gates simulator modal */}
+      <AutomatedGatesModal
+        open={isInsideHouse && !hideOverlayText && showGates}
+        onClose={() => setShowGates(false)}
       />
     </div>
   );

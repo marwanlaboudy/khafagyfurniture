@@ -230,12 +230,6 @@ export default function Page() {
               type="button"
               aria-label="Step inside"
               onClick={() => {
-                const DOE = window.DeviceOrientationEvent as unknown as {
-                  requestPermission?: () => Promise<"granted" | "denied">;
-                };
-                if (DOE && typeof DOE.requestPermission === "function") {
-                  DOE.requestPermission().catch(() => {});
-                }
                 setHasEntered(true);
               }}
               initial={{ opacity: 0, scale: 0.85 }}
