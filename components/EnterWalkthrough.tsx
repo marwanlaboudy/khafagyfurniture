@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import VdpModal from "@/components/VdpModal";
 
 export const BRIDGE_FRAMES = 36;
 export const WALKTHROUGH_START_FRAME = 13; // Skip first 12 walkthrough frames
@@ -61,6 +62,7 @@ export default function EnterWalkthrough({
   const [firstDrawn, setFirstDrawn] = useState(skipToEnd);
   const [isInsideHouse, setIsInsideHouse] = useState(skipToEnd);
   const [showSmartHome, setShowSmartHome] = useState(false);
+  const [showVdp, setShowVdp] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
   const [aboutScrollFade, setAboutScrollFade] = useState(1);
   const [isCoveredByAbout, setIsCoveredByAbout] = useState(false);
@@ -436,7 +438,7 @@ export default function EnterWalkthrough({
   };
 
   const handleSetLights = (nextLightsOn: boolean) => {
-    const phrase = nextLightsOn ? "Open the lights" : "Close the lights";
+    const phrase = nextLightsOn ? "Turn lights on" : "Turn lights off";
 
     if (voiceSwitchTimerRef.current) window.clearTimeout(voiceSwitchTimerRef.current);
     if (voiceHideTimerRef.current) window.clearTimeout(voiceHideTimerRef.current);
@@ -508,7 +510,7 @@ export default function EnterWalkthrough({
                 ? "/images/interior-lights-on-mobile.webp"
                 : "/assets/after-walkthrough/frame-0074.webp"
             }
-            alt="FEB Residence interior"
+            alt="FIRST-EB Residence interior"
             decoding="sync"
             loading="eager"
             className="fixed inset-0 w-full h-full object-cover pointer-events-none"
@@ -522,7 +524,7 @@ export default function EnterWalkthrough({
               ? "/images/interior-lights-off-mobile.jpg"
               : "/images/interior-lights-off.jpg"
           }
-          alt="FEB Residence with lights closed"
+          alt="FIRST-EB Residence with lights closed"
           decoding="sync"
           loading="eager"
           initial={false}
@@ -542,7 +544,7 @@ export default function EnterWalkthrough({
             >
               <motion.button
                 type="button"
-                aria-label="Try Smart Home"
+                aria-label="Try Smart Lighting"
                 onClick={() => setShowSmartHome((v) => !v)}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -612,9 +614,9 @@ export default function EnterWalkthrough({
         )}
       </motion.div>
 
-      {/* Interior furniture curation copy — fades out when Smart Home or Security is open */}
+      {/* Interior furniture curation copy — fades out when Smart Lighting, VDP, or Security is open */}
       <AnimatePresence>
-        {isInsideHouse && !hideOverlayText && !showSmartHome && (
+        {isInsideHouse && !hideOverlayText && !showSmartHome && !showVdp && (
           <>
             {/* Mobile bottom gradient scrim for crisp editorial legibility */}
             <motion.div
@@ -673,16 +675,41 @@ export default function EnterWalkthrough({
                 </p>
               </div>
 
-              {/* Action buttons side by side under the text */}
+              {/* Action buttons under the text */}
               <div
-                className={`mt-4 sm:mt-6 flex flex-wrap items-center gap-3 ${
+                className={`mt-4 sm:mt-6 flex flex-wrap items-start gap-3 ${
                   aboutScrollFade < 0.15 ? "pointer-events-none" : "pointer-events-auto"
                 }`}
               >
-                {onOpenSecurity && (
+                <div className="flex flex-col items-start gap-2.5">
+                  {onOpenSecurity && (
+                    <button
+                      type="button"
+                      onClick={onOpenSecurity}
+                      className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#141210]/85 backdrop-blur-xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#f6f2ea] shadow-[0_8px_30px_rgba(0,0,0,0.45)] hover:border-[#DF9926]/60 hover:bg-[#1e1a15]/90 transition cursor-pointer"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-3.5 w-3.5 text-[#DF9926]"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                      {isAr ? "الأمان" : "Security"}
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    onClick={onOpenSecurity}
+                    onClick={() => {
+                      setShowSmartHome(false);
+                      setShowVdp(true);
+                    }}
                     className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#141210]/85 backdrop-blur-xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-[#f6f2ea] shadow-[0_8px_30px_rgba(0,0,0,0.45)] hover:border-[#DF9926]/60 hover:bg-[#1e1a15]/90 transition cursor-pointer"
                   >
                     <svg
@@ -695,15 +722,20 @@ export default function EnterWalkthrough({
                       className="h-3.5 w-3.5 text-[#DF9926]"
                       aria-hidden="true"
                     >
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <rect x="6" y="2" width="12" height="20" rx="2" />
+                      <circle cx="12" cy="9" r="2.2" />
+                      <path d="M10 16h4" />
                     </svg>
-                    {isAr ? "الأمان" : "Security"}
+                    {isAr ? "إنتركم مرئي (VDP)" : "VDP"}
                   </button>
-                )}
+                </div>
 
                 <button
                   type="button"
-                  onClick={() => setShowSmartHome((v) => !v)}
+                  onClick={() => {
+                    setShowVdp(false);
+                    setShowSmartHome((v) => !v);
+                  }}
                   className={`inline-flex items-center gap-2.5 rounded-full border backdrop-blur-xl px-4 py-2.5 sm:px-5 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] transition cursor-pointer ${
                     showSmartHome
                       ? "border-[#DF9926] bg-[#2e2211]/90 text-[#DF9926] shadow-[0_0_24px_rgba(223,153,38,0.28)]"
@@ -714,7 +746,7 @@ export default function EnterWalkthrough({
                     <span className="absolute inset-0 rounded-full bg-[#DF9926]/30 animate-ping" />
                     <span className="relative h-2 w-2 rounded-full bg-[#DF9926] shadow-[0_0_8px_rgba(223,153,38,0.9)]" />
                   </span>
-                  {isAr ? "جرّب المنزل الذكي" : "Try Smart Home"}
+                  {isAr ? "جرّب الإضاءة الذكية" : "Try Smart Lighting"}
                 </button>
               </div>
             </motion.div>
@@ -751,7 +783,7 @@ export default function EnterWalkthrough({
                 <div className="flex items-center gap-2.5 sm:gap-3">
                   <span className="h-px w-6 sm:w-9 shrink-0 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
                   <p className="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#f3b64a] [text-shadow:0_2px_12px_rgba(0,0,0,1)]">
-                    {isAr ? "FEB · المنزل الذكي" : "FEB · Smart Home"}
+                    {isAr ? "FIRST-EB · الإضاءة الذكية" : "FIRST-EB · Smart Lighting"}
                   </p>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-5xl font-light tracking-tight text-[#f6f2ea] leading-[1.08] [text-shadow:0_4px_24px_rgba(0,0,0,1)]">
@@ -799,7 +831,7 @@ export default function EnterWalkthrough({
             <button
               type="button"
               onClick={() => setShowSmartHome(false)}
-              aria-label="Close smart home controls"
+              aria-label="Close smart lighting controls"
               className="absolute -top-3 -right-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#f6f2ea]/40 bg-[#DF9926] text-[#14110e] shadow-[0_6px_20px_rgba(0,0,0,0.65)] hover:bg-[#eab04a] transition cursor-pointer"
             >
               <svg
@@ -817,7 +849,7 @@ export default function EnterWalkthrough({
 
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#DF9926]">
-                {isAr ? "FEB المنزل الذكي" : "FEB Smart Home"}
+                {isAr ? "FIRST-EB الإضاءة الذكية" : "FIRST-EB Smart Lighting"}
               </p>
               <h3 className="mt-1 text-base sm:text-lg font-medium text-white">
                 {isAr ? "التحكم في مساحة المعيشة" : "Living Space Control"}
@@ -849,7 +881,7 @@ export default function EnterWalkthrough({
                   <path d="M10 22h4" />
                   <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
                 </svg>
-                <span>{isAr ? "إطفاء الإضاءة" : "Close the Lights"}</span>
+                <span>{isAr ? "إطفاء الإضاءة" : "Turn Lights Off"}</span>
               </button>
               <button
                 type="button"
@@ -878,12 +910,17 @@ export default function EnterWalkthrough({
                     d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"
                   />
                 </svg>
-                <span>{isAr ? "تشغيل الإضاءة" : "Open the Lights"}</span>
+                <span>{isAr ? "تشغيل الإضاءة" : "Turn Lights On"}</span>
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Interactive VDP (Video Door Phone) iPhone modal */}
+      <VdpModal
+        open={isInsideHouse && !hideOverlayText && showVdp}
+        onClose={() => setShowVdp(false)}
+      />
     </div>
   );
 }

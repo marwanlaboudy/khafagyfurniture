@@ -24,7 +24,7 @@ export default function ContactPage() {
 
       <div className="max-w-md w-full rounded-3xl border border-[#DF9926]/40 bg-white/[0.03] backdrop-blur-xl p-8 text-center space-y-5 shadow-2xl">
         <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#DF9926]">
-          {isAr ? "FEB · فيرست إليمنت بيلدرز" : "FEB · First Element Builders"}
+          {isAr ? "FIRST-EB · فيرست إليمنت بيلدرز" : "FIRST-EB · First Element Builders"}
         </p>
         <h1 className="text-2xl sm:text-3xl font-light text-white">
           {isAr ? "جاري التحويل إلى واتساب" : "Redirecting to WhatsApp"}

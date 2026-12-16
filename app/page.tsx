@@ -210,7 +210,7 @@ export default function Page() {
               ? "/assets/transition/villa-final-hq-mobile.webp"
               : "/assets/transition/villa-final-hq.webp"
           }
-          alt="FEB Residence"
+          alt="FIRST-EB Residence"
           initial={false}
           animate={{ opacity: currentFrame >= 138 ? 1 : 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
@@ -264,14 +264,14 @@ export default function Page() {
                   className="fill-[#f6f2ea] uppercase"
                   style={
                     isAr
-                      ? { fontSize: "8.1px", letterSpacing: "0px" }
-                      : { fontSize: "8.2px", letterSpacing: "0.32em" }
+                      ? { fontSize: "7.8px", letterSpacing: "0px" }
+                      : { fontSize: "7.4px", letterSpacing: "0.24em" }
                   }
                 >
                   <textPath href="#door-circle" startOffset="0%">
                     {isAr
-                      ? "ادخل الآن · مقر FEB · ادخل الآن · مقر FEB · ادخل الآن · مقر FEB · "
-                      : "Step Inside · FEB Residence · "}
+                      ? "ادخل · مقر FIRST-EB · ادخل · مقر FIRST-EB · ادخل · مقر FIRST-EB · "
+                      : "Step Inside · FIRST-EB Residence · "}
                   </textPath>
                 </text>
               </motion.svg>
@@ -325,7 +325,7 @@ export default function Page() {
                   dir="ltr"
                   className="text-5xl sm:text-8xl md:text-9xl font-bold tracking-[0.22em] text-[#f6f2ea] [text-shadow:0_6px_32px_rgba(0,0,0,0.85)]"
                 >
-                  FEB
+                  FIRST-EB
                 </h1>
                 <div className="mt-3 flex items-center gap-2.5 sm:gap-3">
                   <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
@@ -350,9 +350,11 @@ export default function Page() {
               >
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center gap-2.5 sm:gap-3">
-                    <span className="h-px w-6 sm:w-9 shrink-0 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
-                    <p className="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] sm:tracking-[0.35em] text-[#DF9926] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
-                      {isAr ? "FEB · عمارة وتصميم" : "FEB · Architecture & Design"}
+                    <span className="h-[1.5px] w-6 sm:w-9 shrink-0 bg-[#f3b64a] shadow-[0_1px_8px_rgba(0,0,0,1)]" />
+                    <p className="text-[10px] sm:text-xs md:text-sm font-bold uppercase tracking-[0.2em] sm:tracking-[0.35em] text-[#f3b64a] [text-shadow:0_2px_12px_rgba(0,0,0,1),0_0_24px_rgba(0,0,0,0.9)]">
+                      {isAr
+                        ? "تصميم  •  مقاولات  •  أثاث  •  حياة ذكية"
+                        : "DESIGN  •  CONTRACTING  •  FURNITURE  •  SMART LIVING"}
                     </p>
                   </div>
                   <h2 className="text-[28px] sm:text-5xl md:text-6xl font-light tracking-tight text-[#f6f2ea] leading-[1.12] [text-shadow:0_4px_24px_rgba(0,0,0,0.95)]">
@@ -372,8 +374,8 @@ export default function Page() {
                   </h2>
                   <p className="text-xs sm:text-base md:text-lg text-[#f6f2ea]/90 font-light leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.95)]">
                     {isAr
-                      ? "نحوّل المخططات المعمارية إلى مساحات مصممة خصيصًا تدوم بدقة وإبداع."
-                      : "Transforming architectural blueprints into bespoke, enduring spaces crafted with precision."}
+                      ? "عمارة متكاملة، ومقاولات عامة، وأثاث مخصص مدعوم بحياة منزلية ذكية وسلسة."
+                      : "End-to-end architecture, general contracting, and custom furniture enhanced with effortless smart-home living."}
                   </p>
                 </div>
               </motion.div>

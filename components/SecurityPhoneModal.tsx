@@ -128,7 +128,7 @@ export default function SecurityPhoneModal({
               <div className="flex items-center gap-2 sm:gap-3">
                 <span className="h-px w-5 sm:w-9 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
                 <p className="text-[9.5px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#DF9926] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
-                  {isAr ? "FEB · الأمان الذكي" : "FEB · Smart Security"}
+                  {isAr ? "FIRST-EB · الأمان الذكي" : "FIRST-EB · Smart Security"}
                 </p>
               </div>
               <h2 className="font-serif text-xl sm:text-4xl xl:text-5xl font-light tracking-tight text-[#f6f2ea] leading-[1.08] [text-shadow:0_4px_24px_rgba(0,0,0,0.95)]">
@@ -194,7 +194,7 @@ export default function SecurityPhoneModal({
               <div className="flex items-center justify-between px-3 sm:px-4 pt-0.5 sm:pt-1 pb-1.5 sm:pb-2.5 border-b border-white/10">
                 <div>
                   <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#DF9926]">
-                    {isAr ? "أمان FEB" : "FEB Security"}
+                    {isAr ? "أمان FIRST-EB" : "FIRST-EB Security"}
                   </p>
                   <h3 className="text-xs sm:text-sm font-medium tracking-wide text-white">
                     {isAr ? "كاميرات الفيلا المباشرة" : "Villa Live Cameras"}

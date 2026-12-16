@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 
 const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
@@ -10,6 +11,7 @@ const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
 
 export default function Navbar() {
   const { isAr, toggleLang } = useLanguage();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const smoothScrollToElement = (target: HTMLElement, offset = 0) => {
     const startY = window.scrollY;
@@ -70,83 +72,244 @@ export default function Navbar() {
     };
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -14 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -14 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[70] w-[min(94vw,1220px)]"
-    >
-      <nav
-        aria-label="Primary"
-        className="flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-white/20 bg-[#1a1d24]/55 px-3.5 sm:px-7 py-2.5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
+    <>
+      <motion.header
+        initial={{ opacity: 0, y: -14 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -14 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[70] w-[min(94vw,1220px)]"
       >
-        {/* Left: Brand */}
-        <Link href="/" className="flex items-center shrink-0" dir="ltr">
-          <span className="font-serif text-xl sm:text-[26px] font-light tracking-[0.2em] text-[#f6f2ea]">
-            FEB
-          </span>
-        </Link>
+        <nav
+          aria-label="Primary"
+          className="flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-white/25 bg-white/[0.08] px-4 sm:px-7 py-2.5 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.18)]"
+        >
+          {/* Left: Brand */}
+          <Link href="/" className="flex items-center shrink-0" dir="ltr">
+            <span className="font-serif text-xl sm:text-[26px] font-light tracking-[0.2em] text-[#f6f2ea]">
+              FIRST-EB
+            </span>
+          </Link>
 
-        {/* Right: Projects · Services · About · Contact Us · Language */}
-        <ul className="flex items-center gap-1.5 sm:gap-5">
-          <li>
-            <Link
-              href="/projects"
-              className="text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+          {/* Desktop Right: Projects · Portfolio · Services · About · Contact Us · Language */}
+          <ul className="hidden sm:flex items-center gap-4">
+            <li>
+              <Link
+                href="/projects"
+                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              >
+                {isAr ? "المشاريع" : "Projects"}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <span className="block h-1 w-1 rounded-full bg-white/35" />
+            </li>
+            <li>
+              <Link
+                href="/portfolio"
+                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              >
+                {isAr ? "المعرض" : "Portfolio"}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <span className="block h-1 w-1 rounded-full bg-white/35" />
+            </li>
+            <li>
+              <Link
+                href="/?view=services"
+                onClick={handleSectionClick("services-section", "ktc:openServices", 24)}
+                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              >
+                {isAr ? "الخدمات" : "Services"}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <span className="block h-1 w-1 rounded-full bg-white/35" />
+            </li>
+            <li>
+              <Link
+                href="/?view=about"
+                onClick={handleSectionClick("about-section", "ktc:openAbout")}
+                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              >
+                {isAr ? "عن الشركة" : "About"}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <span className="block h-1 w-1 rounded-full bg-white/35" />
+            </li>
+            <li>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-white/[0.06] px-4 py-1.5 text-[10.5px] font-normal uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
+              >
+                {isAr ? "تواصل معنا" : "Contact Us"}
+              </a>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+                className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10.5px] font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 hover:border-white/45 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {isAr ? "EN" : "العربية"}
+              </button>
+            </li>
+          </ul>
+
+          {/* Mobile Right: Glassy Hamburger Button */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label={isAr ? "فتح القائمة" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="inline-flex sm:hidden items-center justify-center rounded-full border border-white/25 bg-white/10 p-2 text-[#f6f2ea] backdrop-blur-xl hover:bg-white/20 transition cursor-pointer"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              className="h-4 w-4"
+              aria-hidden="true"
             >
-              {isAr ? "المشاريع" : "Projects"}
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <span className="block h-1 w-1 rounded-full bg-white/35" />
-          </li>
-          <li>
-            <Link
-              href="/?view=services"
-              onClick={handleSectionClick("services-section", "ktc:openServices", 24)}
-              className="text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </nav>
+      </motion.header>
+
+      {/* Mobile Glassy Transparent Sidebar Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-[85] bg-black/35 backdrop-blur-sm sm:hidden"
+          >
+            <motion.aside
+              onClick={(e) => e.stopPropagation()}
+              initial={{ x: isAr ? "-100%" : "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: isAr ? "-100%" : "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              aria-label={isAr ? "القائمة الجانبية" : "Mobile navigation"}
+              className={`fixed top-0 bottom-0 w-[min(78vw,300px)] bg-white/[0.08] backdrop-blur-2xl p-6 flex flex-col justify-between shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] ${
+                isAr
+                  ? "left-0 border-r border-white/20"
+                  : "right-0 border-l border-white/20"
+              }`}
             >
-              {isAr ? "الخدمات" : "Services"}
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <span className="block h-1 w-1 rounded-full bg-white/35" />
-          </li>
-          <li>
-            <Link
-              href="/?view=about"
-              onClick={handleSectionClick("about-section", "ktc:openAbout")}
-              className="text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
-            >
-              {isAr ? "عن الشركة" : "About"}
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <span className="block h-1 w-1 rounded-full bg-white/35" />
-          </li>
-          <li>
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-black/25 px-2.5 sm:px-4 py-1.5 text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.24em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
-            >
-              {isAr ? "تواصل معنا" : "Contact Us"}
-            </a>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
-              className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-2.5 sm:px-3 py-1.5 text-[9.5px] sm:text-[10.5px] font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 hover:border-white/45 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {isAr ? "EN" : "العربية"}
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </motion.header>
+              <div className="space-y-8">
+                {/* Sidebar Header */}
+                <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                  <span
+                    dir="ltr"
+                    className="font-serif text-xl font-light tracking-[0.2em] text-[#f6f2ea]"
+                  >
+                    FIRST-EB
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label={isAr ? "إغلاق القائمة" : "Close menu"}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#f6f2ea] hover:bg-white/20 transition cursor-pointer"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Sidebar Links */}
+                <ul className="flex flex-col gap-3">
+                  <li>
+                    <Link
+                      href="/projects"
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                    >
+                      {isAr ? "المشاريع" : "Projects"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/portfolio"
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                    >
+                      {isAr ? "المعرض" : "Portfolio"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/?view=services"
+                      onClick={(e) => {
+                        setMobileOpen(false);
+                        handleSectionClick("services-section", "ktc:openServices", 24)(e);
+                      }}
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                    >
+                      {isAr ? "الخدمات" : "Services"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/?view=about"
+                      onClick={(e) => {
+                        setMobileOpen(false);
+                        handleSectionClick("about-section", "ktc:openAbout")(e);
+                      }}
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                    >
+                      {isAr ? "عن الشركة" : "About"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Sidebar Footer Actions */}
+              <div className="space-y-3 border-t border-white/15 pt-5">
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/30 transition"
+                >
+                  {isAr ? "تواصل معنا" : "Contact Us"}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleLang();
+                    setMobileOpen(false);
+                  }}
+                  className="w-full flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 transition cursor-pointer"
+                >
+                  {isAr ? "English (EN)" : "العربية"}
+                </button>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

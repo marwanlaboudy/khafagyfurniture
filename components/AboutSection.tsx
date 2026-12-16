@@ -30,19 +30,6 @@ const HIGHLIGHTS = [
 const SERVICES: ServiceItem[] = [
   {
     number: "01",
-    category: "Construction & Interiors",
-    title: "Civil Contracting & Construction",
-    description:
-      "Full-scope civil contracting, structural construction, site execution, and renovation works delivered to exact engineering standards for both residential and commercial developments.",
-    items: [
-      "Turnkey residential & commercial civil contracting",
-      "Structural construction & building renovation",
-      "End-to-end project execution & technical supervision",
-    ],
-    image: "/images/services/01-construction.jpg",
-  },
-  {
-    number: "02",
     category: "Architecture & Spaces",
     title: "Interior Designing",
     description:
@@ -55,7 +42,7 @@ const SERVICES: ServiceItem[] = [
     image: "/images/services/02-interior.jpg",
   },
   {
-    number: "03",
+    number: "02",
     category: "Renewable Energy",
     title: "Solar Power Systems & Equipment",
     description:
@@ -68,7 +55,7 @@ const SERVICES: ServiceItem[] = [
     image: "/images/services/03-solar.jpg",
   },
   {
-    number: "04",
+    number: "03",
     category: "Security & Surveillance",
     title: "CCTV, Access Control & Public Access",
     description:
@@ -81,7 +68,7 @@ const SERVICES: ServiceItem[] = [
     image: "/images/services/04-security.jpg",
   },
   {
-    number: "05",
+    number: "04",
     category: "Intelligent Living",
     title: "Smart Home Security & Automation",
     description:
@@ -94,7 +81,7 @@ const SERVICES: ServiceItem[] = [
     image: "/images/services/05-smarthome.jpg",
   },
   {
-    number: "06",
+    number: "05",
     category: "IT, AV & Supply",
     title: "Networking, AV, Classrooms & Trading",
     description:
@@ -147,19 +134,6 @@ const HIGHLIGHTS_AR = [
 const SERVICES_AR: ServiceItem[] = [
   {
     number: "01",
-    category: "البناء والتصميم الداخلي",
-    title: "المقاولات المدنية والبناء",
-    description:
-      "مقاولات مدنية متكاملة، وأعمال إنشائية، وتنفيذ مواقع، وتجديدات وفق أعلى المعايير الهندسية للمشاريع السكنية والتجارية.",
-    items: [
-      "مقاولات مدنية متكاملة للمشاريع السكنية والتجارية",
-      "البناء الإنشائي وتجديد المباني",
-      "تنفيذ المشاريع من البداية للنهاية والإشراف الفني",
-    ],
-    image: "/images/services/01-construction.jpg",
-  },
-  {
-    number: "02",
     category: "العمارة والمساحات",
     title: "التصميم الداخلي",
     description:
@@ -172,7 +146,7 @@ const SERVICES_AR: ServiceItem[] = [
     image: "/images/services/02-interior.jpg",
   },
   {
-    number: "03",
+    number: "02",
     category: "الطاقة المتجددة",
     title: "أنظمة ومعدات الطاقة الشمسية",
     description:
@@ -185,7 +159,7 @@ const SERVICES_AR: ServiceItem[] = [
     image: "/images/services/03-solar.jpg",
   },
   {
-    number: "04",
+    number: "03",
     category: "الأمان والمراقبة",
     title: "كاميرات المراقبة والتحكم بالدخول",
     description:
@@ -198,7 +172,7 @@ const SERVICES_AR: ServiceItem[] = [
     image: "/images/services/04-security.jpg",
   },
   {
-    number: "05",
+    number: "04",
     category: "الحياة الذكية",
     title: "أمان وأتمتة المنازل الذكية",
     description:
@@ -211,7 +185,7 @@ const SERVICES_AR: ServiceItem[] = [
     image: "/images/services/05-smarthome.jpg",
   },
   {
-    number: "06",
+    number: "05",
     category: "تكنولوجيا المعلومات والصوتيات",
     title: "الشبكات والصوتيات والقاعات والتجارة",
     description:
@@ -560,7 +534,7 @@ export default function AboutSection({
                   href="/"
                   className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#181512]/60 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition"
                 >
-                  {isAr ? "استكشف مقر FEB" : "Explore FEB Residence"}
+                  {isAr ? "استكشف مقر FIRST-EB" : "Explore FIRST-EB Residence"}
                 </Link>
               )}
             </div>
