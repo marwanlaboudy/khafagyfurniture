@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 import Image from "next/image";
 import {
   animate,
@@ -246,6 +247,7 @@ function CoverflowCard({
 }
 
 export default function ServicesCoverflow({ services }: ServicesCoverflowProps) {
+  const { isAr } = useLanguage();
   const count = services.length;
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(390);
@@ -718,15 +720,21 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#D7C9B4]/15 pb-3">
           <div className="space-y-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-              Full Capabilities
+              {isAr ? "قدراتنا الكاملة" : "Full Capabilities"}
             </p>
             <h3 className="text-2xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
-              Our Services in Detail
+              {isAr ? "خدماتنا بالتفصيل" : "Our Services in Detail"}
             </h3>
           </div>
           <p className="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#D7C9B4]/60">
-            {isMobile ? "Swipe to explore" : "Swipe or scroll"} · {activeIndex + 1} /{" "}
-            {count}
+            {isMobile
+              ? isAr
+                ? "اسحب للاستكشاف"
+                : "Swipe to explore"
+              : isAr
+                ? "اسحب أو مرر للاستكشاف"
+                : "Swipe or scroll"}{" "}
+            · {activeIndex + 1} / {count}
           </p>
         </div>
 

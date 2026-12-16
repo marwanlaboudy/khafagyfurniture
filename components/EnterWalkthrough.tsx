@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 
 export const BRIDGE_FRAMES = 36;
 export const WALKTHROUGH_START_FRAME = 13; // Skip first 12 walkthrough frames
@@ -51,6 +52,7 @@ export default function EnterWalkthrough({
   isMobilePortrait = false,
   skipToEnd = false,
 }: EnterWalkthroughProps) {
+  const { isAr } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const framesRef = useRef<HTMLImageElement[]>([]);
   const [stage, setStage] = useState<"playing" | "done" | "reversing">(
@@ -506,7 +508,7 @@ export default function EnterWalkthrough({
                 ? "/images/interior-lights-on-mobile.webp"
                 : "/assets/after-walkthrough/frame-0074.webp"
             }
-            alt="KTC Residence interior"
+            alt="FEB Residence interior"
             decoding="sync"
             loading="eager"
             className="fixed inset-0 w-full h-full object-cover pointer-events-none"
@@ -520,7 +522,7 @@ export default function EnterWalkthrough({
               ? "/images/interior-lights-off-mobile.jpg"
               : "/images/interior-lights-off.jpg"
           }
-          alt="KTC Residence with lights closed"
+          alt="FEB Residence with lights closed"
           decoding="sync"
           loading="eager"
           initial={false}
@@ -632,24 +634,42 @@ export default function EnterWalkthrough({
               }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="fixed bottom-7 left-5 right-5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:left-12 sm:right-auto md:left-16 z-30 pointer-events-none max-w-2xl"
+              className={`fixed bottom-7 left-5 right-5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 pointer-events-none max-w-2xl ${
+                isAr
+                  ? "sm:right-12 sm:left-auto md:right-16 text-right"
+                  : "sm:left-12 sm:right-auto md:left-16 text-left"
+              }`}
             >
               <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center gap-2.5 sm:gap-3">
                   <span className="h-px w-6 sm:w-9 shrink-0 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
                   <p className="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#f6f2ea]/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
-                    Interior Curation
+                    {isAr ? "انتقاء داخلي" : "Interior Curation"}
                   </p>
                 </div>
                 <h2 className="font-serif text-[36px] sm:text-5xl md:text-6xl font-light tracking-tight text-[#f6f2ea] leading-[1.06] [text-shadow:0_4px_24px_rgba(0,0,0,0.95)]">
-                  Every Piece,
-                  <br />
-                  <span className="italic font-normal text-[#DF9926]">
-                    Perfectly Chosen.
-                  </span>
+                  {isAr ? (
+                    <>
+                      كل قطعة،
+                      <br />
+                      <span className="italic font-normal text-[#DF9926]">
+                        مختارة بعناية.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Every Piece,
+                      <br />
+                      <span className="italic font-normal text-[#DF9926]">
+                        Perfectly Chosen.
+                      </span>
+                    </>
+                  )}
                 </h2>
                 <p className="text-xs sm:text-base md:text-lg text-[#f6f2ea]/85 font-light leading-relaxed max-w-md sm:max-w-xl [text-shadow:0_2px_12px_rgba(0,0,0,0.95)]">
-                  Thoughtfully curated furniture and timeless interiors, designed around the way you live.
+                  {isAr
+                    ? "أثاث منتقى بعناية وتصاميم داخلية خالدة، مصممة لتناسب أسلوب حياتك."
+                    : "Thoughtfully curated furniture and timeless interiors, designed around the way you live."}
                 </p>
               </div>
 
@@ -677,7 +697,7 @@ export default function EnterWalkthrough({
                     >
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
-                    Security
+                    {isAr ? "الأمان" : "Security"}
                   </button>
                 )}
 
@@ -694,7 +714,7 @@ export default function EnterWalkthrough({
                     <span className="absolute inset-0 rounded-full bg-[#DF9926]/30 animate-ping" />
                     <span className="relative h-2 w-2 rounded-full bg-[#DF9926] shadow-[0_0_8px_rgba(223,153,38,0.9)]" />
                   </span>
-                  Try Smart Home
+                  {isAr ? "جرّب المنزل الذكي" : "Try Smart Home"}
                 </button>
               </div>
             </motion.div>
@@ -721,24 +741,42 @@ export default function EnterWalkthrough({
               animate={{ opacity: aboutScrollFade, y: (1 - aboutScrollFade) * -14 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-20 left-5 right-5 sm:top-1/2 sm:-translate-y-1/2 sm:left-12 sm:right-auto md:left-16 z-30 pointer-events-none max-w-md sm:max-w-lg"
+              className={`fixed top-20 left-5 right-5 sm:top-1/2 sm:-translate-y-1/2 z-30 pointer-events-none max-w-md sm:max-w-lg ${
+                isAr
+                  ? "sm:right-12 sm:left-auto md:right-16 text-right"
+                  : "sm:left-12 sm:right-auto md:left-16 text-left"
+              }`}
             >
               <div className="space-y-2 sm:space-y-3">
                 <div className="flex items-center gap-2.5 sm:gap-3">
                   <span className="h-px w-6 sm:w-9 shrink-0 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
                   <p className="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#f3b64a] [text-shadow:0_2px_12px_rgba(0,0,0,1)]">
-                    KTC · Smart Home
+                    {isAr ? "FEB · المنزل الذكي" : "FEB · Smart Home"}
                   </p>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-5xl font-light tracking-tight text-[#f6f2ea] leading-[1.08] [text-shadow:0_4px_24px_rgba(0,0,0,1)]">
-                  Effortless Control,
-                  <br />
-                  <span className="italic font-normal text-[#f3b64a]">
-                    By Voice.
-                  </span>
+                  {isAr ? (
+                    <>
+                      تحكم سلس،
+                      <br />
+                      <span className="italic font-normal text-[#f3b64a]">
+                        بالصوت.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Effortless Control,
+                      <br />
+                      <span className="italic font-normal text-[#f3b64a]">
+                        By Voice.
+                      </span>
+                    </>
+                  )}
                 </h2>
                 <p className="text-xs sm:text-base text-[#f6f2ea]/95 font-light leading-relaxed [text-shadow:0_2px_14px_rgba(0,0,0,1)]">
-                  Command your lighting, ambiance, and living spaces seamlessly—giving you complete managing control with the lowest effort.
+                  {isAr
+                    ? "تحكم في الإضاءة والأجواء ومساحات المعيشة بسلاسة تامة وبأقل مجهود."
+                    : "Command your lighting, ambiance, and living spaces seamlessly—giving you complete managing control with the lowest effort."}
                 </p>
               </div>
             </motion.div>
@@ -754,7 +792,9 @@ export default function EnterWalkthrough({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1rem))] left-3 right-3 sm:left-auto sm:bottom-24 sm:right-8 z-40 sm:w-[420px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/15 bg-[#161310]/90 backdrop-blur-2xl p-3.5 sm:p-6 text-[#f6f2ea] shadow-[0_20px_60px_rgba(0,0,0,0.65)] space-y-3 sm:space-y-5"
+            className={`fixed bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1rem))] left-3 right-3 sm:bottom-24 z-40 sm:w-[420px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/15 bg-[#161310]/90 backdrop-blur-2xl p-3.5 sm:p-6 text-[#f6f2ea] shadow-[0_20px_60px_rgba(0,0,0,0.65)] space-y-3 sm:space-y-5 ${
+              isAr ? "sm:right-auto sm:left-8" : "sm:left-auto sm:right-8"
+            }`}
           >
             <button
               type="button"
@@ -777,10 +817,10 @@ export default function EnterWalkthrough({
 
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#DF9926]">
-                KTC Smart Home
+                {isAr ? "FEB المنزل الذكي" : "FEB Smart Home"}
               </p>
               <h3 className="mt-1 text-base sm:text-lg font-medium text-white">
-                Living Space Control
+                {isAr ? "التحكم في مساحة المعيشة" : "Living Space Control"}
               </h3>
             </div>
 
@@ -809,7 +849,7 @@ export default function EnterWalkthrough({
                   <path d="M10 22h4" />
                   <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
                 </svg>
-                <span>Close the Lights</span>
+                <span>{isAr ? "إطفاء الإضاءة" : "Close the Lights"}</span>
               </button>
               <button
                 type="button"
@@ -838,7 +878,7 @@ export default function EnterWalkthrough({
                     d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"
                   />
                 </svg>
-                <span>Open the Lights</span>
+                <span>{isAr ? "تشغيل الإضاءة" : "Open the Lights"}</span>
               </button>
             </div>
           </motion.div>

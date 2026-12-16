@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface CameraFeed {
   id: string;
@@ -65,6 +66,7 @@ export default function SecurityPhoneModal({
   open,
   onClose,
 }: SecurityPhoneModalProps) {
+  const { isAr } = useLanguage();
   const [activeCamIndex, setActiveCamIndex] = useState(0);
   const [isArmed, setIsArmed] = useState(true);
   const [doorsLocked, setDoorsLocked] = useState(true);
@@ -118,23 +120,38 @@ export default function SecurityPhoneModal({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="relative lg:fixed lg:bottom-12 lg:left-16 z-40 pointer-events-none w-full max-w-md shrink-0 px-2 lg:px-0"
+            className={`relative lg:fixed lg:bottom-12 z-40 pointer-events-none w-full max-w-md shrink-0 px-2 lg:px-0 ${
+              isAr ? "lg:right-16 text-right" : "lg:left-16 text-left"
+            }`}
           >
             <div className="space-y-1 sm:space-y-2.5">
               <div className="flex items-center gap-2 sm:gap-3">
                 <span className="h-px w-5 sm:w-9 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
                 <p className="text-[9.5px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#DF9926] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
-                  KTC · Smart Security
+                  {isAr ? "FEB · الأمان الذكي" : "FEB · Smart Security"}
                 </p>
               </div>
               <h2 className="font-serif text-xl sm:text-4xl xl:text-5xl font-light tracking-tight text-[#f6f2ea] leading-[1.08] [text-shadow:0_4px_24px_rgba(0,0,0,0.95)]">
-                Protected.{" "}
-                <span className="italic font-normal text-[#DF9926]">
-                  Every Angle.
-                </span>
+                {isAr ? (
+                  <>
+                    حماية شاملة.{" "}
+                    <span className="italic font-normal text-[#DF9926]">
+                      من كل زاوية.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Protected.{" "}
+                    <span className="italic font-normal text-[#DF9926]">
+                      Every Angle.
+                    </span>
+                  </>
+                )}
               </h2>
               <p className="text-[11px] sm:text-sm xl:text-base text-[#f6f2ea]/90 font-light leading-snug sm:leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.95)]">
-                We integrate discreet smart security cameras throughout the residence—keeping every entrance and room monitored for 24/7 peace of mind.
+                {isAr
+                  ? "ندمج كاميرات أمان ذكية بتصميم أنيق في جميع أنحاء المنزل—لمراقبة كل مدخل وغرفة على مدار الساعة."
+                  : "We integrate discreet smart security cameras throughout the residence—keeping every entrance and room monitored for 24/7 peace of mind."}
               </p>
             </div>
           </motion.div>
@@ -177,10 +194,10 @@ export default function SecurityPhoneModal({
               <div className="flex items-center justify-between px-3 sm:px-4 pt-0.5 sm:pt-1 pb-1.5 sm:pb-2.5 border-b border-white/10">
                 <div>
                   <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#DF9926]">
-                    KTC Security
+                    {isAr ? "أمان FEB" : "FEB Security"}
                   </p>
                   <h3 className="text-xs sm:text-sm font-medium tracking-wide text-white">
-                    Villa Live Cameras
+                    {isAr ? "كاميرات الفيلا المباشرة" : "Villa Live Cameras"}
                   </h3>
                 </div>
                 <button

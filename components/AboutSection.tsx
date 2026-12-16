@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import ServicesCoverflow, { type ServiceItem } from "@/components/ServicesCoverflow";
+import { useLanguage } from "@/context/LanguageContext";
 
 const HIGHLIGHTS = [
   {
@@ -112,13 +113,130 @@ const LEADERSHIP = [
     role: "Chairman",
     title: "Strategic Direction & Governance",
     description:
-      "Guiding Khafagy-Trading with decades of cross-sector leadership in civil contracting, enterprise technology, and long-term client partnerships.",
+      "Guiding First Element Builders with decades of cross-sector leadership in civil contracting, enterprise technology, and long-term client partnerships.",
   },
   {
     role: "CEO",
     title: "Executive Operations & Innovation",
     description:
       "Driving intelligent technical solutions, integrated construction, solar systems, and end-to-end delivery across residential, commercial, and government projects.",
+  },
+];
+
+const HIGHLIGHTS_AR = [
+  {
+    label: "تراثنا",
+    value: "عقود من الخبرة",
+    detail:
+      "تأسست على عقود من الخبرة العملية في تكنولوجيا المعلومات والمقاولات المدنية وإدارة الأعمال عبر مختلف القطاعات.",
+  },
+  {
+    label: "من نخدم",
+    value: "الشركات والحكومة والأفراد",
+    detail:
+      "تقديم حلول تقنية ذكية ومقاولات واستشارات للشركات والمؤسسات والجهات الحكومية والمساكن الخاصة.",
+  },
+  {
+    label: "وعدنا الأساسي",
+    value: "تحكم كامل بأقل جهد",
+    detail:
+      "أنظمة أمان وأتمتة وبناء وطاقة مصممة خصيصًا لإدارة سهلة وسلسة.",
+  },
+];
+
+const SERVICES_AR: ServiceItem[] = [
+  {
+    number: "01",
+    category: "البناء والتصميم الداخلي",
+    title: "المقاولات المدنية والبناء",
+    description:
+      "مقاولات مدنية متكاملة، وأعمال إنشائية، وتنفيذ مواقع، وتجديدات وفق أعلى المعايير الهندسية للمشاريع السكنية والتجارية.",
+    items: [
+      "مقاولات مدنية متكاملة للمشاريع السكنية والتجارية",
+      "البناء الإنشائي وتجديد المباني",
+      "تنفيذ المشاريع من البداية للنهاية والإشراف الفني",
+    ],
+    image: "/images/services/01-construction.jpg",
+  },
+  {
+    number: "02",
+    category: "العمارة والمساحات",
+    title: "التصميم الداخلي",
+    description:
+      "تصميم داخلي مخصص وتنسيق مساحات للفلل السكنية والبيئات التجارية—بموازنة الشكل والملمس والإضاءة والراحة الخالدة.",
+    items: [
+      "تصميم داخلي سكني وتجاري",
+      "تشطيبات مخصصة واختيار الأثاث وتخطيط المساحات",
+      "إضاءة متكاملة وتفاصيل معمارية دقيقة",
+    ],
+    image: "/images/services/02-interior.jpg",
+  },
+  {
+    number: "03",
+    category: "الطاقة المتجددة",
+    title: "أنظمة ومعدات الطاقة الشمسية",
+    description:
+      "حلول طاقة شمسية متكاملة وتوريد معدات مصممة لتوفير طاقة موثوقة ومستدامة للمنازل والشركات والمؤسسات.",
+    items: [
+      "تصميم وتركيب أنظمة الطاقة الشمسية",
+      "توريد الألواح الشمسية والمحولات ومعدات الطاقة",
+      "دمج الطاقة النظيفة للمباني والمواقع",
+    ],
+    image: "/images/services/03-solar.jpg",
+  },
+  {
+    number: "04",
+    category: "الأمان والمراقبة",
+    title: "كاميرات المراقبة والتحكم بالدخول",
+    description:
+      "هندسة أمنية متكاملة لمنع الدخول غير المصرح به ومراقبة النقاط الحساسة وحماية الأفراد والأصول والمنشآت.",
+    items: [
+      "كاميرات مراقبة CCTV ومراقبة مستمرة على مدار الساعة",
+      "أنظمة التحكم بالدخول بالبصمة والبطاقات",
+      "إدارة الدخول العام ومراقبة المحيط",
+    ],
+    image: "/images/services/04-security.jpg",
+  },
+  {
+    number: "05",
+    category: "الحياة الذكية",
+    title: "أمان وأتمتة المنازل الذكية",
+    description:
+      "أنظمة أمان وأتمتة موحدة تمنح أصحاب المنازل تحكمًا سلسًا في الإضاءة والمناخ وكاميرات المراقبة والدخول.",
+    items: [
+      "مشاهد إضاءة ذكية بالتحكم الصوتي وعبر التطبيق",
+      "أمان ومراقبة متكاملة للمنزل الذكي",
+      "تحكم آلي في التكييف والستائر والمنزل",
+    ],
+    image: "/images/services/05-smarthome.jpg",
+  },
+  {
+    number: "06",
+    category: "تكنولوجيا المعلومات والصوتيات",
+    title: "الشبكات والصوتيات والقاعات والتجارة",
+    description:
+      "بنية تحتية متطورة لتكنولوجيا المعلومات، ومساحات عرض سمعية وبصرية، واستشارات فنية، وتوريد معدات متخصصة.",
+    items: [
+      "شبكات المؤسسات والبنية التحتية لتكنولوجيا المعلومات",
+      "حلول العرض التفاعلي والسمعي والبصري",
+      "تجهيز قاعات المؤتمرات والفصول الدراسية وتوريد المعدات",
+    ],
+    image: "/images/services/06-networking.jpg",
+  },
+];
+
+const LEADERSHIP_AR = [
+  {
+    role: "رئيس مجلس الإدارة",
+    title: "التوجيه الاستراتيجي والحوكمة",
+    description:
+      "قيادة فيرست إليمنت بيلدرز بعقود من الخبرة عبر القطاعات في المقاولات المدنية وتكنولوجيا المؤسسات والشراكات طويلة الأمد.",
+  },
+  {
+    role: "الرئيس التنفيذي",
+    title: "العمليات التنفيذية والابتكار",
+    description:
+      "قيادة الحلول التقنية الذكية والبناء المتكامل وأنظمة الطاقة الشمسية والتنفيذ الشامل للمشاريع السكنية والتجارية والحكومية.",
   },
 ];
 
@@ -193,6 +311,11 @@ export default function AboutSection({
 }: {
   showBackToResidence?: boolean;
 }) {
+  const { isAr } = useLanguage();
+  const highlights = isAr ? HIGHLIGHTS_AR : HIGHLIGHTS;
+  const servicesList = isAr ? SERVICES_AR : SERVICES;
+  const leadershipList = isAr ? LEADERSHIP_AR : LEADERSHIP;
+
   return (
     <section
       id="about-section"
@@ -210,31 +333,43 @@ export default function AboutSection({
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10 py-24 sm:py-28 space-y-24">
         {/* Hero / Company Intro */}
-        <ScrollFadeBlock backdropText="KHAFAGY TRADING" className="space-y-8">
+        <ScrollFadeBlock backdropText="FIRST ELEMENT BUILDERS" className="space-y-8">
           <div className="flex items-center gap-3">
             <span className="h-px w-9 bg-[#B6935B]" />
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-              Khafagy-Trading · Trading &amp; Contracting
+              {isAr
+                ? "فيرست إليمنت بيلدرز · تجارة ومقاولات"
+                : "First Element Builders · Trading & Contracting"}
             </p>
           </div>
 
           <h2 className="max-w-4xl text-4xl sm:text-5xl md:text-6xl font-light tracking-tight leading-[1.1] text-[#E6DAC7]">
-            Delivering{" "}
-            <span className="font-semibold text-[#F4ECE0]">Professionality</span>{" "}
-            to Its{" "}
-            <span className="italic font-normal text-[#B6935B]">Right Place.</span>
+            {isAr ? (
+              <>
+                نقدّم{" "}
+                <span className="font-semibold text-[#F4ECE0]">الاحترافية</span>{" "}
+                في{" "}
+                <span className="italic font-normal text-[#B6935B]">مكانها الصحيح.</span>
+              </>
+            ) : (
+              <>
+                Delivering{" "}
+                <span className="font-semibold text-[#F4ECE0]">Professionality</span>{" "}
+                to Its{" "}
+                <span className="italic font-normal text-[#B6935B]">Right Place.</span>
+              </>
+            )}
           </h2>
 
           <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-[#D7C9B4]/80 font-light">
-            Khafagy-Trading is a highly innovative technology and contracting provider
-            offering businesses, organizations, and government entities cutting-edge
-            intelligent technical solutions, consulting services, civil contracting,
-            interior design, solar power systems, and enterprise security.
+            {isAr
+              ? "فيرست إليمنت بيلدرز شركة رائدة ومبتكرة في مجال التكنولوجيا والمقاولات، تقدم للشركات والمؤسسات والجهات الحكومية أحدث الحلول التقنية الذكية والخدمات الاستشارية والمقاولات المدنية والتصميم الداخلي وأنظمة الطاقة الشمسية والأمن المؤسسي."
+              : "First Element Builders is a highly innovative technology and contracting provider offering businesses, organizations, and government entities cutting-edge intelligent technical solutions, consulting services, civil contracting, interior design, solar power systems, and enterprise security."}
           </p>
 
           {/* Heritage & Experience Highlights */}
           <div className="grid gap-4 md:grid-cols-3 pt-2">
-            {HIGHLIGHTS.map((item) => (
+            {highlights.map((item) => (
               <div
                 key={item.label}
                 className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-6 backdrop-blur-sm space-y-2"
@@ -255,95 +390,106 @@ export default function AboutSection({
         <ScrollFadeBlock className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-7 sm:p-8 space-y-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
-              Our Foundation &amp; Experience
+              {isAr ? "أساسنا وخبرتنا" : "Our Foundation & Experience"}
             </p>
             <h3 className="text-2xl sm:text-3xl font-light text-[#EFE6D8]">
-              Decades of Combined Mastery
+              {isAr ? "عقود من الإتقان المشترك" : "Decades of Combined Mastery"}
             </h3>
             <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/80 font-light">
-              Our team is equipped with a highly developed skillset acquired over{" "}
-              <span className="text-[#F4ECE0] font-normal">decades of experience</span>{" "}
-              not only in IT and Contracting, but also in business processes across a
-              wide range of industry sectors.
+              {isAr ? (
+                <>
+                  يمتلك فريقنا مهارات متطورة اكتسبها على مدار{" "}
+                  <span className="text-[#F4ECE0] font-normal">عقود من الخبرة</span>{" "}
+                  ليس فقط في تكنولوجيا المعلومات والمقاولات، بل أيضًا في إدارة الأعمال عبر
+                  مجموعة واسعة من القطاعات الصناعية.
+                </>
+              ) : (
+                <>
+                  Our team is equipped with a highly developed skillset acquired over{" "}
+                  <span className="text-[#F4ECE0] font-normal">decades of experience</span>{" "}
+                  not only in IT and Contracting, but also in business processes across a
+                  wide range of industry sectors.
+                </>
+              )}
             </p>
             <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/80 font-light">
-              From ground-up civil construction and architectural interior design to
-              high-security surveillance, smart automation, and solar energy supply, we
-              bridge physical engineering with intelligent technology under one roof.
+              {isAr
+                ? "من البناء المدني المتكامل والتصميم الداخلي المعماري إلى المراقبة الأمنية عالية الدقة والأتمتة الذكية وتوريد الطاقة الشمسية، نجمع بين الهندسة الفيزيائية والتقنية الذكية تحت سقف واحد."
+                : "From ground-up civil construction and architectural interior design to high-security surveillance, smart automation, and solar energy supply, we bridge physical engineering with intelligent technology under one roof."}
             </p>
           </div>
 
           <div className="rounded-2xl border border-[#B6935B]/35 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] p-7 sm:p-8 space-y-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
-              End-to-End Scope
+              {isAr ? "نطاق متكامل" : "End-to-End Scope"}
             </p>
             <h3 className="text-2xl sm:text-3xl font-light text-[#EFE6D8]">
-              What We Do Exactly
+              {isAr ? "ماذا نقدم بالضبط" : "What We Do Exactly"}
             </h3>
             <ul className="space-y-2.5 text-sm sm:text-base text-[#D7C9B4]/85 font-light">
-              <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
-                <span>Civil contracting, construction &amp; structural renovation</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
-                <span>Residential &amp; commercial interior designing</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
-                <span>Solar power systems &amp; solar equipment supply</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
-                <span>CCTV surveillance, access control &amp; public access</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
-                <span>Smart home security, lighting &amp; automation</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
-                <span>Networking, AV, conference/classroom displays &amp; trading</span>
-              </li>
+              {(isAr
+                ? [
+                    "المقاولات المدنية والبناء والتجديد الإنشائي",
+                    "التصميم الداخلي السكني والتجاري",
+                    "أنظمة الطاقة الشمسية وتوريد معداتها",
+                    "كاميرات المراقبة والتحكم بالدخول",
+                    "أمان المنزل الذكي والإضاءة والأتمتة",
+                    "الشبكات والصوتيات وشاشات المؤتمرات والفصول والتجارة",
+                  ]
+                : [
+                    "Civil contracting, construction & structural renovation",
+                    "Residential & commercial interior designing",
+                    "Solar power systems & solar equipment supply",
+                    "CCTV surveillance, access control & public access",
+                    "Smart home security, lighting & automation",
+                    "Networking, AV, conference/classroom displays & trading",
+                  ]
+              ).map((point) => (
+                <li key={point} className="flex items-start gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B6935B]" />
+                  <span>{point}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </ScrollFadeBlock>
 
         {/* Detailed Services (sticky scroll-pinned until all 6 slides finish) */}
-        <div className="relative">
-          <ServicesCoverflow services={SERVICES} />
+        <div id="services-section" className="relative scroll-mt-20">
+          <ServicesCoverflow services={servicesList} />
         </div>
 
         {/* Why Us: Mission & Vision */}
         <ScrollFadeBlock backdropText="MISSION & VISION" className="space-y-8">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-              Why Us?
+              {isAr ? "لماذا نحن؟" : "Why Us?"}
             </p>
             <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
-              Mission &amp; Vision
+              {isAr ? "الرسالة والرؤية" : "Mission & Vision"}
             </h3>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-2xl border border-[#B6935B]/40 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] p-7 sm:p-8 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
-                Our Mission
+                {isAr ? "رسالتنا" : "Our Mission"}
               </p>
               <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
-                To offer the best security services and uniquely designed solutions—helping
-                our clients to have full managing control with the lowest effort.
+                {isAr
+                  ? "تقديم أفضل خدمات الأمان والحلول المصممة خصيصًا—لمساعدة عملائنا على امتلاك تحكم إداري كامل بأقل جهد ممكن."
+                  : "To offer the best security services and uniquely designed solutions—helping our clients to have full managing control with the lowest effort."}
               </p>
             </div>
 
             <div className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-7 sm:p-8 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
-                Our Vision
+                {isAr ? "رؤيتنا" : "Our Vision"}
               </p>
               <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
-                To be the best through long-term strategic relationships with our
-                clients and utilizing our industry knowledge and technology to deliver
-                the best solutions to our clients.
+                {isAr
+                  ? "أن نكون الأفضل من خلال علاقات استراتيجية طويلة الأمد مع عملائنا، وتوظيف معرفتنا الصناعية وتقنياتنا لتقديم أفضل الحلول لهم."
+                  : "To be the best through long-term strategic relationships with our clients and utilizing our industry knowledge and technology to deliver the best solutions to our clients."}
               </p>
             </div>
           </div>
@@ -353,21 +499,21 @@ export default function AboutSection({
         <ScrollFadeBlock backdropText="LEADERSHIP" className="space-y-8">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-              Leadership
+              {isAr ? "القيادة" : "Leadership"}
             </p>
             <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
-              Top Management
+              {isAr ? "الإدارة العليا" : "Top Management"}
             </h3>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
-            {LEADERSHIP.map((leader) => (
+            {leadershipList.map((leader, index) => (
               <div
                 key={leader.role}
                 className="flex items-start gap-5 rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-6 sm:p-7"
               >
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#B6935B]/60 bg-[#B6935B]/15 text-xs font-semibold uppercase tracking-widest text-[#B6935B]">
-                  {leader.role === "Chairman" ? "CH" : "CEO"}
+                  {index === 0 ? "CH" : "CEO"}
                 </div>
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
@@ -393,10 +539,10 @@ export default function AboutSection({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-                Where to Find Us
+                {isAr ? "أين تجدنا" : "Where to Find Us"}
               </p>
               <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
-                Contact Khafagy-Trading
+                {isAr ? "تواصل مع فيرست إليمنت بيلدرز" : "Contact First Element Builders"}
               </h3>
             </div>
 
@@ -407,14 +553,14 @@ export default function AboutSection({
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition"
               >
-                WhatsApp Us
+                {isAr ? "راسلنا على واتساب" : "WhatsApp Us"}
               </a>
               {showBackToResidence && (
                 <Link
                   href="/"
                   className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#181512]/60 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition"
                 >
-                  Explore KTC Residence
+                  {isAr ? "استكشف مقر FEB" : "Explore FEB Residence"}
                 </Link>
               )}
             </div>
@@ -426,9 +572,9 @@ export default function AboutSection({
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
-                Phone
+                {isAr ? "الهاتف" : "Phone"}
               </p>
-              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]">
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
                 +20-1113846111
               </p>
             </a>
@@ -438,9 +584,9 @@ export default function AboutSection({
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
-                E-mail
+                {isAr ? "البريد الإلكتروني" : "E-mail"}
               </p>
-              <p className="text-sm sm:text-base font-medium text-[#EFE6D8] break-all">
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8] break-all" dir="ltr">
                 info@khafagy-trading.com
               </p>
             </a>
@@ -452,9 +598,9 @@ export default function AboutSection({
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
-                Website
+                {isAr ? "الموقع الإلكتروني" : "Website"}
               </p>
-              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]">
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
                 www.khafagy-trading.com
               </p>
             </a>

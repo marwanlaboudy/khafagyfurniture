@@ -2,25 +2,21 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 
 const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
   "كنت حابب أتواصل معاكم"
 )}`;
 
 export default function Navbar() {
-  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById("about-section");
-    if (!target) {
-      if (window.location.pathname === "/") {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("ktc:openAbout"));
-      }
-      return;
-    }
+  const { isAr, toggleLang } = useLanguage();
 
-    e.preventDefault();
+  const smoothScrollToElement = (target: HTMLElement, offset = 0) => {
     const startY = window.scrollY;
-    const targetY = target.getBoundingClientRect().top + window.scrollY;
+    const targetY = Math.max(
+      0,
+      target.getBoundingClientRect().top + window.scrollY - offset
+    );
     const distance = targetY - startY;
     if (Math.abs(distance) < 4) return;
 
@@ -57,6 +53,22 @@ export default function Navbar() {
     requestAnimationFrame(step);
   };
 
+  const handleSectionClick =
+    (sectionId: string, eventName: string, offset = 0) =>
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      const target = document.getElementById(sectionId);
+      if (!target) {
+        if (window.location.pathname === "/") {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent(eventName));
+        }
+        return;
+      }
+
+      e.preventDefault();
+      smoothScrollToElement(target, offset);
+    };
+
   return (
     <motion.header
       initial={{ opacity: 0, y: -14 }}
@@ -67,27 +79,35 @@ export default function Navbar() {
     >
       <nav
         aria-label="Primary"
-        className="flex items-center justify-between gap-3 rounded-full border border-white/20 bg-[#1a1d24]/55 px-4 sm:px-7 py-2.5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
+        className="flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-white/20 bg-[#1a1d24]/55 px-3.5 sm:px-7 py-2.5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.28)]"
       >
         {/* Left: Brand */}
-        <Link href="/" className="flex items-center gap-3 sm:gap-4 shrink-0">
+        <Link href="/" className="flex items-center shrink-0" dir="ltr">
           <span className="font-serif text-xl sm:text-[26px] font-light tracking-[0.2em] text-[#f6f2ea]">
-            KTC
-          </span>
-          <span className="hidden sm:block h-5 w-px bg-white/25" aria-hidden="true" />
-          <span className="hidden sm:inline-block text-[9.5px] font-normal uppercase tracking-[0.32em] text-[#f6f2ea]/80">
-            Architecture &amp; Design
+            FEB
           </span>
         </Link>
 
-        {/* Right: Projects · About · Contact Us */}
-        <ul className="flex items-center gap-2.5 sm:gap-5">
+        {/* Right: Projects · Services · About · Contact Us · Language */}
+        <ul className="flex items-center gap-1.5 sm:gap-5">
           <li>
             <Link
               href="/projects"
-              className="text-[9.5px] sm:text-[10.5px] font-normal uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              className="text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
             >
-              Projects
+              {isAr ? "المشاريع" : "Projects"}
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <span className="block h-1 w-1 rounded-full bg-white/35" />
+          </li>
+          <li>
+            <Link
+              href="/?view=services"
+              onClick={handleSectionClick("services-section", "ktc:openServices", 24)}
+              className="text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+            >
+              {isAr ? "الخدمات" : "Services"}
             </Link>
           </li>
           <li aria-hidden="true">
@@ -96,10 +116,10 @@ export default function Navbar() {
           <li>
             <Link
               href="/?view=about"
-              onClick={handleAboutClick}
-              className="text-[9.5px] sm:text-[10.5px] font-normal uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              onClick={handleSectionClick("about-section", "ktc:openAbout")}
+              className="text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f6f2ea]/90 hover:text-white transition-colors"
             >
-              About
+              {isAr ? "عن الشركة" : "About"}
             </Link>
           </li>
           <li aria-hidden="true">
@@ -110,10 +130,20 @@ export default function Navbar() {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-black/25 px-3 sm:px-4 py-1.5 text-[9.5px] sm:text-[10.5px] font-normal uppercase tracking-[0.16em] sm:tracking-[0.24em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-black/25 px-2.5 sm:px-4 py-1.5 text-[9px] sm:text-[10.5px] font-normal uppercase tracking-[0.14em] sm:tracking-[0.24em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
             >
-              Contact Us
+              {isAr ? "تواصل معنا" : "Contact Us"}
             </a>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+              className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-2.5 sm:px-3 py-1.5 text-[9.5px] sm:text-[10.5px] font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 hover:border-white/45 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {isAr ? "EN" : "العربية"}
+            </button>
           </li>
         </ul>
       </nav>

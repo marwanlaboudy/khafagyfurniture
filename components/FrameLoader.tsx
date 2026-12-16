@@ -155,10 +155,10 @@ export default function FrameLoader({
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5, ease: "easeInOut" }}
       style={{ pointerEvents: fadeOut ? "none" : "auto" }}
-      aria-label="Loading KTC"
+      aria-label="Loading FEB"
       role="status"
     >
-      <h1 className="fl-title">KTC</h1>
+      <h1 className="fl-title">FEB</h1>
 
       <div className="fl-bar-wrap" aria-hidden="true">
         <div className="fl-bar" style={{ width: `${progress}%` }} />

@@ -8,6 +8,7 @@ import AnimationSpacer from "@/components/AnimationSpacer";
 import Navbar from "@/components/Navbar";
 import AboutSection from "@/components/AboutSection";
 import SecurityPhoneModal from "@/components/SecurityPhoneModal";
+import { useLanguage } from "@/context/LanguageContext";
 import EnterWalkthrough, {
   MOBILE_ENTER_FRAMES,
   TOTAL_ENTER_FRAMES,
@@ -15,6 +16,7 @@ import EnterWalkthrough, {
 } from "@/components/EnterWalkthrough";
 
 export default function Page() {
+  const { isAr } = useLanguage();
   const [isLoading, setIsLoading] = useState(true);
   const [currentFrame, setCurrentFrame] = useState(1);
   const [hasEntered, setHasEntered] = useState(false);
@@ -106,9 +108,9 @@ export default function Page() {
     };
   }, [hasEntered]);
 
-  // Allow Navbar "About" (or /?view=about) to enter the Smart Home view and scroll down to About
+  // Allow Navbar "About" / "Services" (or /?view=about | /?view=services) to enter the Smart Home view and scroll down
   useEffect(() => {
-    const enterAndScrollToAbout = () => {
+    const enterAndScrollTo = (elementId: string, offset = 0) => {
       setIsLoading(false);
       setSkipWalkthrough(true);
       setHasEntered(true);
@@ -118,10 +120,13 @@ export default function Page() {
         window.scrollTo(0, minY);
       }
       window.setTimeout(() => {
-        const target = document.getElementById("about-section");
+        const target = document.getElementById(elementId);
         if (!target) return;
         const startY = window.scrollY;
-        const targetY = target.getBoundingClientRect().top + window.scrollY;
+        const targetY = Math.max(
+          0,
+          target.getBoundingClientRect().top + window.scrollY - offset
+        );
         const distance = targetY - startY;
         if (Math.abs(distance) < 4) return;
         const duration = 1500;
@@ -138,15 +143,24 @@ export default function Page() {
       }, 120);
     };
 
-    if (
-      typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("view") === "about"
-    ) {
-      enterAndScrollToAbout();
+    const enterAndScrollToAbout = () => enterAndScrollTo("about-section");
+    const enterAndScrollToServices = () => enterAndScrollTo("services-section", 24);
+
+    if (typeof window !== "undefined") {
+      const view = new URLSearchParams(window.location.search).get("view");
+      if (view === "about") {
+        enterAndScrollToAbout();
+      } else if (view === "services") {
+        enterAndScrollToServices();
+      }
     }
 
     window.addEventListener("ktc:openAbout", enterAndScrollToAbout);
-    return () => window.removeEventListener("ktc:openAbout", enterAndScrollToAbout);
+    window.addEventListener("ktc:openServices", enterAndScrollToServices);
+    return () => {
+      window.removeEventListener("ktc:openAbout", enterAndScrollToAbout);
+      window.removeEventListener("ktc:openServices", enterAndScrollToServices);
+    };
   }, []);
 
   // Trigger door entry only when pressing Enter (or clicking the door) on the final facade
@@ -196,7 +210,7 @@ export default function Page() {
               ? "/assets/transition/villa-final-hq-mobile.webp"
               : "/assets/transition/villa-final-hq.webp"
           }
-          alt="KTC Residence"
+          alt="FEB Residence"
           initial={false}
           animate={{ opacity: currentFrame >= 138 ? 1 : 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
@@ -238,6 +252,7 @@ export default function Page() {
               {/* Rotating circular label */}
               <motion.svg
                 viewBox="0 0 100 100"
+                style={{ direction: "ltr" }}
                 className="absolute inset-0 h-full w-full"
                 animate={{ rotate: 360 }}
                 transition={{ duration: 18, ease: "linear", repeat: Infinity }}
@@ -245,8 +260,19 @@ export default function Page() {
                 <defs>
                   <path id="door-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
                 </defs>
-                <text className="fill-[#f6f2ea] text-[8.2px] uppercase tracking-[0.32em]" style={{ letterSpacing: "0.32em" }}>
-                  <textPath href="#door-circle">Step Inside · KTC Residence · </textPath>
+                <text
+                  className="fill-[#f6f2ea] uppercase"
+                  style={
+                    isAr
+                      ? { fontSize: "8.1px", letterSpacing: "0px" }
+                      : { fontSize: "8.2px", letterSpacing: "0.32em" }
+                  }
+                >
+                  <textPath href="#door-circle" startOffset="0%">
+                    {isAr
+                      ? "ادخل الآن · مقر FEB · ادخل الآن · مقر FEB · ادخل الآن · مقر FEB · "
+                      : "Step Inside · FEB Residence · "}
+                  </textPath>
                 </text>
               </motion.svg>
 
@@ -295,13 +321,16 @@ export default function Page() {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="fixed inset-0 z-10 pointer-events-none flex flex-col items-center justify-center text-center px-6"
               >
-                <h1 className="text-5xl sm:text-8xl md:text-9xl font-bold tracking-[0.22em] text-[#f6f2ea] [text-shadow:0_6px_32px_rgba(0,0,0,0.85)]">
-                  KTC
+                <h1
+                  dir="ltr"
+                  className="text-5xl sm:text-8xl md:text-9xl font-bold tracking-[0.22em] text-[#f6f2ea] [text-shadow:0_6px_32px_rgba(0,0,0,0.85)]"
+                >
+                  FEB
                 </h1>
                 <div className="mt-3 flex items-center gap-2.5 sm:gap-3">
                   <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
                   <p className="text-[10px] sm:text-sm md:text-base font-semibold uppercase tracking-[0.22em] sm:tracking-[0.38em] text-[#DF9926] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]">
-                    Khafagy Transform Construction
+                    {isAr ? "فيرست إليمنت بيلدرز" : "First Element Builders"}
                   </p>
                   <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
                 </div>
@@ -313,22 +342,38 @@ export default function Page() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="fixed bottom-6 left-5 right-5 sm:bottom-10 sm:left-12 sm:right-auto md:left-16 z-10 pointer-events-none max-w-2xl"
+                className={`fixed bottom-6 left-5 right-5 sm:bottom-10 z-10 pointer-events-none max-w-2xl ${
+                  isAr
+                    ? "sm:right-12 sm:left-auto md:right-16 text-right"
+                    : "sm:left-12 sm:right-auto md:left-16 text-left"
+                }`}
               >
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center gap-2.5 sm:gap-3">
                     <span className="h-px w-6 sm:w-9 shrink-0 bg-[#DF9926] shadow-[0_1px_6px_rgba(0,0,0,0.9)]" />
                     <p className="text-[10px] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.2em] sm:tracking-[0.35em] text-[#DF9926] [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
-                      KTC · Architecture &amp; Design
+                      {isAr ? "FEB · عمارة وتصميم" : "FEB · Architecture & Design"}
                     </p>
                   </div>
                   <h2 className="text-[28px] sm:text-5xl md:text-6xl font-light tracking-tight text-[#f6f2ea] leading-[1.12] [text-shadow:0_4px_24px_rgba(0,0,0,0.95)]">
-                    Structure <span className="font-semibold text-white">Refined.</span>{" "}
-                    <br />
-                    Design <span className="italic font-normal text-[#DF9926]">Perfected.</span>
+                    {isAr ? (
+                      <>
+                        هيكل <span className="font-semibold text-white">متقن.</span>{" "}
+                        <br />
+                        تصميم <span className="italic font-normal text-[#DF9926]">مثالي.</span>
+                      </>
+                    ) : (
+                      <>
+                        Structure <span className="font-semibold text-white">Refined.</span>{" "}
+                        <br />
+                        Design <span className="italic font-normal text-[#DF9926]">Perfected.</span>
+                      </>
+                    )}
                   </h2>
                   <p className="text-xs sm:text-base md:text-lg text-[#f6f2ea]/90 font-light leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.95)]">
-                    Transforming architectural blueprints into bespoke, enduring spaces crafted with precision.
+                    {isAr
+                      ? "نحوّل المخططات المعمارية إلى مساحات مصممة خصيصًا تدوم بدقة وإبداع."
+                      : "Transforming architectural blueprints into bespoke, enduring spaces crafted with precision."}
                   </p>
                 </div>
               </motion.div>
@@ -337,10 +382,14 @@ export default function Page() {
         )}
 
         {!isLoading && showIntroTitle && (
-          <div className="fixed bottom-6 right-6 sm:right-12 z-10 pointer-events-none flex items-center gap-2">
+          <div
+            className={`fixed bottom-6 z-10 pointer-events-none flex items-center gap-2 ${
+              isAr ? "left-6 sm:left-12" : "right-6 sm:right-12"
+            }`}
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-[#DF9926] animate-pulse" />
             <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#f6f2ea]/85 [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
-              Scroll to explore
+              {isAr ? "مرر للاستكشاف" : "Scroll to explore"}
             </p>
           </div>
         )}
