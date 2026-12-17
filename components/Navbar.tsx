@@ -55,6 +55,13 @@ export default function Navbar() {
     requestAnimationFrame(step);
   };
 
+  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (window.location.pathname === "/") {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent("ktc:openHome"));
+    }
+  };
+
   const handleSectionClick =
     (sectionId: string, eventName: string, offset = 0) =>
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -95,8 +102,20 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Right: Projects · Portfolio · Services · About · Contact Us · Language */}
+          {/* Desktop Right: Home · Projects · Portfolio · Services · About · Contact Us · Language */}
           <ul className="hidden sm:flex items-center gap-4">
+            <li>
+              <Link
+                href="/?view=home"
+                onClick={handleHomeClick}
+                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+              >
+                {isAr ? "الرئيسية" : "Home"}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <span className="block h-1 w-1 rounded-full bg-white/35" />
+            </li>
             <li>
               <Link
                 href="/projects"
@@ -245,6 +264,18 @@ export default function Navbar() {
 
                 {/* Sidebar Links + Primary Actions grouped cleanly */}
                 <ul className="flex flex-col gap-2.5">
+                  <li>
+                    <Link
+                      href="/?view=home"
+                      onClick={(e) => {
+                        setMobileOpen(false);
+                        handleHomeClick(e);
+                      }}
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                    >
+                      {isAr ? "الرئيسية" : "Home"}
+                    </Link>
+                  </li>
                   <li>
                     <Link
                       href="/projects"

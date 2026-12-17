@@ -145,6 +145,14 @@ export default function Page() {
 
     const enterAndScrollToAbout = () => enterAndScrollTo("about-section");
     const enterAndScrollToServices = () => enterAndScrollTo("services-section", 24);
+    const enterAndGoHome = () => {
+      setIsLoading(false);
+      setSkipWalkthrough(true);
+      setHasEntered(true);
+      setIsInsideHouse(true);
+      const minY = getEffectiveMaxScroll();
+      window.scrollTo({ top: minY, behavior: "smooth" });
+    };
 
     if (typeof window !== "undefined") {
       const view = new URLSearchParams(window.location.search).get("view");
@@ -152,14 +160,18 @@ export default function Page() {
         enterAndScrollToAbout();
       } else if (view === "services") {
         enterAndScrollToServices();
+      } else if (view === "home") {
+        enterAndGoHome();
       }
     }
 
     window.addEventListener("ktc:openAbout", enterAndScrollToAbout);
     window.addEventListener("ktc:openServices", enterAndScrollToServices);
+    window.addEventListener("ktc:openHome", enterAndGoHome);
     return () => {
       window.removeEventListener("ktc:openAbout", enterAndScrollToAbout);
       window.removeEventListener("ktc:openServices", enterAndScrollToServices);
+      window.removeEventListener("ktc:openHome", enterAndGoHome);
     };
   }, []);
 

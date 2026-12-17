@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import {
   AnimatePresence,
   motion,
@@ -344,7 +343,9 @@ export default function ProjectsPage() {
               },
               {
                 src: "/images/projects/mosque-after-3.jpg",
-                label: isAr ? "القاعة بعد الافتتاح والتسليم" : "Completed & Delivered Prayer Hall",
+                label: isAr
+                  ? "تجهيز السقف والتكييف والصوتيات والكاميرات"
+                  : "HVAC, Projector, Lighting & CCTV Fit-Out",
               },
             ].map((item) => (
               <button
@@ -519,24 +520,6 @@ export default function ProjectsPage() {
             ))}
           </div>
         </ScrollFadeBlock>
-
-        {/* Bottom CTA */}
-        <div className="rounded-3xl border border-[#B6935B]/40 bg-gradient-to-br from-[#27211B] to-[#1A1613] p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
-              {isAr ? "استكشف المزيد" : "Explore More"}
-            </p>
-            <h3 className="text-2xl sm:text-3xl font-light text-[#EFE6D8]">
-              {isAr ? "تصفح التجربة التفاعلية الكاملة" : "Experience the Interactive Residence"}
-            </h3>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition shrink-0"
-          >
-            {isAr ? "العودة إلى الرئيسية" : "Explore Residence"}
-          </Link>
-        </div>
       </div>
 
       {/* Lightbox Modal */}

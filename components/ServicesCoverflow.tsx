@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import Image from "next/image";
+import VdpModal from "@/components/VdpModal";
+import AutomatedGatesModal from "@/components/AutomatedGatesModal";
 import {
   AnimatePresence,
   animate,
@@ -21,6 +23,8 @@ export interface ServiceItem {
   items: string[];
   image: string;
   video?: string;
+  hideVideo?: boolean;
+  tryType?: "vdp" | "gates";
 }
 
 interface ServicesCoverflowProps {
@@ -52,6 +56,7 @@ interface CoverflowCardProps {
   isAr: boolean;
   onCardClick: (idx: number) => void;
   onSeeVideo: (service: ServiceItem) => void;
+  onTryService: (tryType: "vdp" | "gates") => void;
 }
 
 function CoverflowCard({
@@ -67,6 +72,7 @@ function CoverflowCard({
   isAr,
   onCardClick,
   onSeeVideo,
+  onTryService,
 }: CoverflowCardProps) {
   const x = useTransform(progress, (p) => {
     const d = getCircularDiff(idx, p, count);
@@ -239,26 +245,47 @@ function CoverflowCard({
               ))}
             </ul>
 
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSeeVideo(service);
-                }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-[#DF9926]/30 hover:border-[#DF9926] transition cursor-pointer"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="h-3 w-3 text-[#DF9926]"
-                  aria-hidden="true"
-                >
-                  <path d="M8 5.14v14l11-7-11-7z" />
-                </svg>
-                <span>{isAr ? "شاهد الفيديو" : "See Video"}</span>
-              </button>
-            </div>
+            {(service.tryType || !service.hideVideo) && (
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                {service.tryType && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onTryService(service.tryType!);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-[#DF9926]/30 hover:border-[#DF9926] transition cursor-pointer"
+                  >
+                    <span className="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
+                      <span className="absolute inset-0 rounded-full bg-[#DF9926]/40 animate-ping" />
+                      <span className="relative h-1.5 w-1.5 rounded-full bg-[#DF9926]" />
+                    </span>
+                    <span>{isAr ? "جرّب" : "Try"}</span>
+                  </button>
+                )}
+
+                {!service.hideVideo && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSeeVideo(service);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-[#DF9926]/30 hover:border-[#DF9926] transition cursor-pointer"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-3 w-3 text-[#DF9926]"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                    <span>{isAr ? "شاهد الفيديو" : "See Video"}</span>
+                  </button>
+                )}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       </div>
@@ -278,6 +305,8 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
   const [videoService, setVideoService] = useState<ServiceItem | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(true);
   const [videoStep, setVideoStep] = useState(0);
+  const [tryVdpOpen, setTryVdpOpen] = useState(false);
+  const [tryGatesOpen, setTryGatesOpen] = useState(false);
   const count = services.length;
 
   useEffect(() => {
@@ -819,6 +848,10 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
                 setVideoPlaying(true);
                 setVideoService(s);
               }}
+              onTryService={(type) => {
+                if (type === "vdp") setTryVdpOpen(true);
+                else if (type === "gates") setTryGatesOpen(true);
+              }}
             />
           ))}
 
@@ -1044,6 +1077,12 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Interactive VDP & Automated Gates Modals from Service Cards */}
+      <VdpModal open={tryVdpOpen} onClose={() => setTryVdpOpen(false)} />
+      <AutomatedGatesModal
+        open={tryGatesOpen}
+        onClose={() => setTryGatesOpen(false)}
+      />
     </div>
   );
 }

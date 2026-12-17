@@ -82,6 +82,7 @@ const SERVICES: ServiceItem[] = [
       "Automated climate, shading & home control",
     ],
     image: "/images/services/05-smarthome.jpg",
+    video: "/videos/04-smart-home.mp4",
   },
   {
     number: "05",
@@ -95,6 +96,37 @@ const SERVICES: ServiceItem[] = [
       "Conference rooms, classroom solutions & equipment supply",
     ],
     image: "/images/services/06-networking.jpg",
+    hideVideo: true,
+  },
+  {
+    number: "06",
+    category: "Smart Intercom",
+    title: "Video Door Phone (VDP)",
+    description:
+      "High-definition indoor & outdoor Video Door Phone systems enabling two-way audio-video communication, multi-extension floor stations, and one-tap remote gate unlocking.",
+    items: [
+      "HD outdoor camera stations & sleek indoor touch monitors",
+      "Multi-extension intercom across every floor",
+      "Mobile app alerts & instant remote door release",
+    ],
+    image: "/images/services/07-vdp.jpg",
+    hideVideo: true,
+    tryType: "vdp",
+  },
+  {
+    number: "07",
+    category: "Perimeter Access",
+    title: "Automated Gates & Barriers",
+    description:
+      "Motorized sliding villa gates, commercial mall boom barriers, and hydraulic rising car bollards engineered for smooth, reliable vehicle and perimeter access control.",
+    items: [
+      "Motorized villa sliding & swing gate automation",
+      "Commercial boom barrier arms & ANPR plate recognition",
+      "Heavy-duty hydraulic rising car stoppers & bollards",
+    ],
+    image: "/images/services/08-automated-gates.jpg",
+    hideVideo: true,
+    tryType: "gates",
   },
 ];
 
@@ -189,6 +221,7 @@ const SERVICES_AR: ServiceItem[] = [
       "تحكم آلي في التكييف والستائر والمنزل",
     ],
     image: "/images/services/05-smarthome.jpg",
+    video: "/videos/04-smart-home.mp4",
   },
   {
     number: "05",
@@ -202,6 +235,37 @@ const SERVICES_AR: ServiceItem[] = [
       "تجهيز قاعات المؤتمرات والفصول الدراسية وتوريد المعدات",
     ],
     image: "/images/services/06-networking.jpg",
+    hideVideo: true,
+  },
+  {
+    number: "06",
+    category: "الإنتركم الذكي",
+    title: "الإنتركم المرئي (VDP)",
+    description:
+      "أنظمة إنتركم مرئي عالية الدقة تتيح التواصل بالصوت والصورة، وربط عدة وحدات داخلية في كل طابق، وفتح البوابة الرئيسية بلمسة واحدة.",
+    items: [
+      "شاشات لمس داخلية أنيقة وكاميرات خارجية عالية الدقة",
+      "ربط عدة وحدات داخلية عبر جميع الطوابق",
+      "إشعارات عبر الجوال وفتح الباب عن بُعد فورًا",
+    ],
+    image: "/images/services/07-vdp.jpg",
+    hideVideo: true,
+    tryType: "vdp",
+  },
+  {
+    number: "07",
+    category: "أتمتة المداخل",
+    title: "البوابات الآلية والحواجز",
+    description:
+      "بوابات فلل منزلقة بمحركات ذكية، وحواجز مداخل المولات، ومصدات سيارات هيدروليكية مصممة لتحكم سلس وآمن في دخول المركبات.",
+    items: [
+      "أتمتة بوابات الفلل المنزلقة والمفصلية",
+      "أذرع حواجز المولات وكاميرات قراءة اللوحات ANPR",
+      "مصدات السيارات الهيدروليكية عالية التحمل",
+    ],
+    image: "/images/services/08-automated-gates.jpg",
+    hideVideo: true,
+    tryType: "gates",
   },
 ];
 
