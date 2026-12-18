@@ -98,7 +98,7 @@ export default function Navbar() {
             </span>
             <span className="block h-3.5 sm:h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
             <span className="inline-block text-[7.5px] sm:text-[9.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f3b64a] whitespace-nowrap">
-              {isAr ? "عمارة وتصميم ذكي" : "Architecture & Design"}
+              {isAr ? "عمارة وشبكات ذكية" : "Architecture & Network"}
             </span>
           </Link>
 
@@ -205,6 +205,52 @@ export default function Navbar() {
             </svg>
           </button>
         </nav>
+
+        {/* Desktop/Laptop: Oman & Egypt Location Pills under Contact Us / Language */}
+        <div className="hidden sm:flex items-center justify-end gap-2 mt-2 pe-2">
+          <a
+            href="https://maps.google.com/?q=Oman"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#f6f2ea]/90 backdrop-blur-2xl shadow-[0_4px_16px_rgba(0,0,0,0.2)] hover:border-[#DF9926]/80 hover:bg-white/15 transition"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3 w-3 text-[#DF9926]"
+              aria-hidden="true"
+            >
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            <span>{isAr ? "عُمان" : "Oman"}</span>
+          </a>
+          <a
+            href="https://maps.google.com/?q=Egypt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#f6f2ea]/90 backdrop-blur-2xl shadow-[0_4px_16px_rgba(0,0,0,0.2)] hover:border-[#DF9926]/80 hover:bg-white/15 transition"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3 w-3 text-[#DF9926]"
+              aria-hidden="true"
+            >
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            <span>{isAr ? "مصر" : "Egypt"}</span>
+          </a>
+        </div>
       </motion.header>
 
       {/* Mobile Glassy Transparent Sidebar Drawer */}
@@ -239,7 +285,7 @@ export default function Navbar() {
                       FIRST-EB
                     </span>
                     <span className="block mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#f3b64a]">
-                      {isAr ? "عمارة وتصميم ذكي" : "Architecture & Design"}
+                      {isAr ? "عمارة وشبكات ذكية" : "Architecture & Network"}
                     </span>
                   </div>
                   <button
@@ -340,6 +386,54 @@ export default function Navbar() {
                   >
                     {isAr ? "English (EN)" : "العربية"}
                   </button>
+
+                  {/* Location Buttons: Oman & Egypt */}
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <a
+                      href="https://maps.google.com/?q=Oman"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#f6f2ea]/90 hover:border-[#DF9926]/70 hover:bg-white/15 transition"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-3.5 w-3.5 text-[#DF9926]"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+                        <circle cx="12" cy="11" r="2.2" />
+                      </svg>
+                      <span>{isAr ? "عُمان" : "Oman"}</span>
+                    </a>
+                    <a
+                      href="https://maps.google.com/?q=Egypt"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#f6f2ea]/90 hover:border-[#DF9926]/70 hover:bg-white/15 transition"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-3.5 w-3.5 text-[#DF9926]"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+                        <circle cx="12" cy="11" r="2.2" />
+                      </svg>
+                      <span>{isAr ? "مصر" : "Egypt"}</span>
+                    </a>
+                  </div>
                 </div>
               </div>
 

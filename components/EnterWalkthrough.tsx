@@ -396,7 +396,7 @@ export default function EnterWalkthrough({
   };
 
   const handleSetLights = (nextLightsOn: boolean) => {
-    const phrase = nextLightsOn ? "Turn lights on" : "Turn lights off";
+    const phrase = nextLightsOn ? "Switch on the lights" : "Switch off the lights";
 
     if (voiceSwitchTimerRef.current) window.clearTimeout(voiceSwitchTimerRef.current);
     if (voiceHideTimerRef.current) window.clearTimeout(voiceHideTimerRef.current);
@@ -848,17 +848,20 @@ export default function EnterWalkthrough({
               </h3>
             </div>
 
-            {/* Lights Controls */}
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => handleSetLights(false)}
-                className={`min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2.5 sm:py-3 text-[9px] sm:text-[10.5px] font-medium uppercase tracking-[0.04em] sm:tracking-[0.14em] leading-tight text-center transition cursor-pointer ${
-                  !lightsOn
-                    ? "border-[#DF9926] bg-[#DF9926]/15 text-white shadow-[0_0_24px_rgba(223,153,38,0.28)]"
-                    : "border-white/15 bg-white/[0.06] text-white/85 hover:border-white/30 hover:bg-white/10"
-                }`}
-              >
+            {/* Lights Control Switch */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={lightsOn}
+              aria-label={isAr ? "تبديل الإضاءة" : "Toggle lights"}
+              onClick={() => handleSetLights(!lightsOn)}
+              className={`w-full flex items-center justify-between gap-3 rounded-xl border px-3.5 sm:px-4 py-3 sm:py-3.5 transition cursor-pointer ${
+                lightsOn
+                  ? "border-[#DF9926] bg-[#DF9926]/15 text-white shadow-[0_0_24px_rgba(223,153,38,0.28)]"
+                  : "border-white/15 bg-white/[0.06] text-white/85 hover:border-white/30 hover:bg-white/10"
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -866,35 +869,14 @@ export default function EnterWalkthrough({
                   strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${!lightsOn ? "text-[#DF9926]" : "text-white/55"}`}
+                  className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 transition-colors ${
+                    lightsOn ? "text-[#DF9926]" : "text-white/55"
+                  }`}
                   aria-hidden="true"
                 >
-                  <path d="M9 18h6" />
-                  <path d="M10 22h4" />
-                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
-                </svg>
-                <span>{isAr ? "إطفاء الإضاءة" : "Turn Lights Off"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetLights(true)}
-                className={`min-w-0 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-2 sm:px-3 py-2.5 sm:py-3 text-[9px] sm:text-[10.5px] font-medium uppercase tracking-[0.04em] sm:tracking-[0.14em] leading-tight text-center transition cursor-pointer ${
-                  lightsOn
-                    ? "border-[#DF9926] bg-[#DF9926]/15 text-white shadow-[0_0_24px_rgba(223,153,38,0.28)]"
-                    : "border-white/15 bg-white/[0.06] text-white/85 hover:border-white/30 hover:bg-white/10"
-                }`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${lightsOn ? "text-[#DF9926]" : "text-white/55"}`}
-                  aria-hidden="true"
-                >
-                  <path d="M12 2v1M4.93 4.93l.7.7M2 12h1M21 12h1M18.37 5.63l.7-.7" />
+                  {lightsOn && (
+                    <path d="M12 2v1M4.93 4.93l.7.7M2 12h1M21 12h1M18.37 5.63l.7-.7" />
+                  )}
                   <path d="M9 18h6" />
                   <path d="M10 22h4" />
                   <path
@@ -902,9 +884,43 @@ export default function EnterWalkthrough({
                     d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"
                   />
                 </svg>
-                <span>{isAr ? "تشغيل الإضاءة" : "Turn Lights On"}</span>
-              </button>
-            </div>
+                <span className="text-[10.5px] sm:text-xs font-medium uppercase tracking-[0.14em] truncate">
+                  {lightsOn
+                    ? isAr
+                      ? "تشغيل الإضاءة"
+                      : "Switch On The Lights"
+                    : isAr
+                      ? "إطفاء الإضاءة"
+                      : "Switch Off The Lights"}
+                </span>
+              </span>
+
+              <span className="flex items-center gap-2.5 shrink-0">
+                <span
+                  className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                    lightsOn ? "text-[#DF9926]" : "text-white/45"
+                  }`}
+                >
+                  {lightsOn ? (isAr ? "تشغيل" : "ON") : isAr ? "إيقاف" : "OFF"}
+                </span>
+                <span
+                  dir="ltr"
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors duration-200 ${
+                    lightsOn
+                      ? "border-[#DF9926] bg-[#DF9926]"
+                      : "border-white/20 bg-white/15"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 rounded-full shadow-sm transition-transform duration-200 ${
+                      lightsOn
+                        ? "translate-x-6 bg-[#14110e]"
+                        : "translate-x-1 bg-white/80"
+                    }`}
+                  />
+                </span>
+              </span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

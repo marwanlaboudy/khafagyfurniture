@@ -96,7 +96,7 @@ const SERVICES: ServiceItem[] = [
       "Conference rooms, classroom solutions & equipment supply",
     ],
     image: "/images/services/06-networking.jpg",
-    hideVideo: true,
+    video: "/videos/05-networking.mp4",
   },
   {
     number: "06",
@@ -235,7 +235,7 @@ const SERVICES_AR: ServiceItem[] = [
       "تجهيز قاعات المؤتمرات والفصول الدراسية وتوريد المعدات",
     ],
     image: "/images/services/06-networking.jpg",
-    hideVideo: true,
+    video: "/videos/05-networking.mp4",
   },
   {
     number: "06",

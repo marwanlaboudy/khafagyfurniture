@@ -224,40 +224,68 @@ const CLIENT_LOGOS = [
   { src: "/images/portfolio/client-hotshot.jpg", name: "Hot Shot Egypt" },
 ];
 
-const INTERIOR_GALLERY = [
-  { src: "/images/portfolio/int-15-bath-dark.jpg", labelEn: "Dark Marble Vanity", labelAr: "حمام رخام داكن" },
-  { src: "/images/portfolio/int-15-office.jpg", labelEn: "Modern Open Office", labelAr: "مكتب عمل حديث" },
-  { src: "/images/portfolio/int-15-bath-wood.jpg", labelEn: "Fluted Wood Bath", labelAr: "حمام خشب مضلع" },
-  { src: "/images/portfolio/int-15-bedroom.jpg", labelEn: "Minimalist Bedroom", labelAr: "غرفة نوم عصرية" },
-  { src: "/images/portfolio/int-15-hall.jpg", labelEn: "Ceremonial Prayer Hall", labelAr: "قاعة مصلّى" },
-  { src: "/images/portfolio/int-15-living.jpg", labelEn: "Contemporary Living Lounge", labelAr: "صالة معيشة عصرية" },
-  { src: "/images/portfolio/int-16-bath-modern.jpg", labelEn: "Architectural Walk-In Shower", labelAr: "حمام معماري حديث" },
-  { src: "/images/portfolio/int-16-dressing.jpg", labelEn: "Bespoke Wardrobe Suite", labelAr: "خزانة ملابس مخصصة" },
-  { src: "/images/portfolio/int-16-twin-bedroom.jpg", labelEn: "Twin Guest Bedroom", labelAr: "غرفة نوم ضيوف" },
-  { src: "/images/portfolio/int-16-lounge.jpg", labelEn: "Bright Family Living", labelAr: "معيشة عائلية مشرقة" },
-  { src: "/images/portfolio/int-16-arch-bath.jpg", labelEn: "Backlit Arch Powder Room", labelAr: "حمام ضيوف بإضاءة مخفية" },
-  { src: "/images/portfolio/int-17-study.jpg", labelEn: "Executive Home Study", labelAr: "مكتب تنفيذي منزلي" },
-  { src: "/images/portfolio/int-17-stairs.jpg", labelEn: "Floating Timber Staircase", labelAr: "درج خشبي معلق" },
-  { src: "/images/portfolio/int-17-woodwall.jpg", labelEn: "Custom Timber Cladding", labelAr: "تجليد خشبي مخصص" },
-  { src: "/images/portfolio/int-17-sofa.jpg", labelEn: "Art-Framed Lounge", labelAr: "صالة جلوس فنية" },
-  { src: "/images/portfolio/int-17-boardroom.jpg", labelEn: "AV Executive Boardroom", labelAr: "قاعة اجتماعات ذكية" },
-  { src: "/images/portfolio/int-17-dining.jpg", labelEn: "Open Dining & Living", labelAr: "غرفة طعام ومعيشة مفتوحة" },
-  { src: "/images/portfolio/int-18-handchair.jpg", labelEn: "Sculptural Timber Chair", labelAr: "كرسي خشبي منحوت" },
-  { src: "/images/portfolio/int-18-slats-prep.jpg", labelEn: "Wood Slat Installation", labelAr: "تنفيذ شرائح خشبية" },
-  { src: "/images/portfolio/int-18-kitchenette.jpg", labelEn: "Compact Kitchenette", labelAr: "مطبخ عملي مدمج" },
-  { src: "/images/portfolio/int-18-railing.jpg", labelEn: "Granite & Wrought-Iron Entry", labelAr: "مدخل جرانيت وحديد مشغول" },
-  { src: "/images/portfolio/int-18-wood-counter.jpg", labelEn: "Live-Edge Timber Bar", labelAr: "بار خشب طبيعي" },
-  { src: "/images/portfolio/int-18-kids-room.jpg", labelEn: "Youth Bedroom & Vanity", labelAr: "غرفة نوم شبابية" },
-  { src: "/images/portfolio/int-18-wood-stairs.jpg", labelEn: "Crafted Oak Staircase", labelAr: "درج بلوط متقن" },
-  { src: "/images/portfolio/int-18-villa-facade.jpg", labelEn: "Classic Marble Villa Portico", labelAr: "واجهة فيلا كلاسيكية بالرخام" },
-  { src: "/images/portfolio/int-19-coffee-bar.jpg", labelEn: "Built-In Coffee Station", labelAr: "ركن قهوة مدمج" },
-  { src: "/images/portfolio/int-19-dining-pendant.jpg", labelEn: "Warm Pendant Dining", labelAr: "طاولة طعام بإضاءة دافئة" },
-  { src: "/images/portfolio/int-19-living-stairs.jpg", labelEn: "Duplex Living & Mezzanine", labelAr: "صالة دوبلكس وسلم داخلي" },
-  { src: "/images/portfolio/int-19-dining-wide.jpg", labelEn: "Double-Height Dining Hall", labelAr: "صالة طعام فسيحة" },
-  { src: "/images/portfolio/int-19-window-bed.jpg", labelEn: "Window-Seat Bedroom", labelAr: "غرفة نوم بجلسة شباك" },
-  { src: "/images/portfolio/int-19-walkin-closet.jpg", labelEn: "LED-Lit Walk-In Closet", labelAr: "غرفة ملابس بإضاءة LED" },
-  { src: "/images/portfolio/int-19-gaming-room.jpg", labelEn: "Modern Gaming & Media Studio", labelAr: "غرفة ألعاب ووسائط حديثة" },
-  { src: "/images/portfolio/int-19-wardrobe-dark.jpg", labelEn: "Custom Corner Dressing", labelAr: "وحدة ملابس زاوية مخصصة" },
+type GalleryCategory =
+  | "living"
+  | "bedrooms"
+  | "bathrooms"
+  | "workspaces"
+  | "architecture";
+
+const GALLERY_CATEGORIES: {
+  id: GalleryCategory;
+  labelEn: string;
+  labelAr: string;
+}[] = [
+  { id: "living", labelEn: "Living & Dining", labelAr: "المعيشة والطعام" },
+  { id: "bedrooms", labelEn: "Bedrooms & Suites", labelAr: "غرف النوم والملابس" },
+  { id: "bathrooms", labelEn: "Bathrooms", labelAr: "الحمامات" },
+  { id: "workspaces", labelEn: "Offices & Media", labelAr: "المكاتب والوسائط" },
+  {
+    id: "architecture",
+    labelEn: "Architecture, Kitchens & Joinery",
+    labelAr: "العمارة والمطابخ والأعمال الخشبية",
+  },
+];
+
+const INTERIOR_GALLERY: {
+  src: string;
+  labelEn: string;
+  labelAr: string;
+  category: GalleryCategory;
+}[] = [
+  { src: "/images/portfolio/int-15-bath-dark.jpg", labelEn: "Dark Marble Vanity", labelAr: "حمام رخام داكن", category: "bathrooms" },
+  { src: "/images/portfolio/int-15-office.jpg", labelEn: "Modern Open Office", labelAr: "مكتب عمل حديث", category: "workspaces" },
+  { src: "/images/portfolio/int-15-bath-wood.jpg", labelEn: "Fluted Wood Bath", labelAr: "حمام خشب مضلع", category: "bathrooms" },
+  { src: "/images/portfolio/int-15-bedroom.jpg", labelEn: "Minimalist Bedroom", labelAr: "غرفة نوم عصرية", category: "bedrooms" },
+  { src: "/images/portfolio/int-15-hall.jpg", labelEn: "Ceremonial Prayer Hall", labelAr: "قاعة مصلّى", category: "living" },
+  { src: "/images/portfolio/int-15-living.jpg", labelEn: "Contemporary Living Lounge", labelAr: "صالة معيشة عصرية", category: "living" },
+  { src: "/images/portfolio/int-16-bath-modern.jpg", labelEn: "Architectural Walk-In Shower", labelAr: "حمام معماري حديث", category: "bathrooms" },
+  { src: "/images/portfolio/int-16-dressing.jpg", labelEn: "Bespoke Wardrobe Suite", labelAr: "خزانة ملابس مخصصة", category: "bedrooms" },
+  { src: "/images/portfolio/int-16-twin-bedroom.jpg", labelEn: "Twin Guest Bedroom", labelAr: "غرفة نوم ضيوف", category: "bedrooms" },
+  { src: "/images/portfolio/int-16-lounge.jpg", labelEn: "Bright Family Living", labelAr: "معيشة عائلية مشرقة", category: "living" },
+  { src: "/images/portfolio/int-16-arch-bath.jpg", labelEn: "Backlit Arch Powder Room", labelAr: "حمام ضيوف بإضاءة مخفية", category: "bathrooms" },
+  { src: "/images/portfolio/int-17-study.jpg", labelEn: "Executive Home Study", labelAr: "مكتب تنفيذي منزلي", category: "workspaces" },
+  { src: "/images/portfolio/int-17-stairs.jpg", labelEn: "Floating Timber Staircase", labelAr: "درج خشبي معلق", category: "architecture" },
+  { src: "/images/portfolio/int-17-woodwall.jpg", labelEn: "Custom Timber Cladding", labelAr: "تجليد خشبي مخصص", category: "architecture" },
+  { src: "/images/portfolio/int-17-sofa.jpg", labelEn: "Art-Framed Lounge", labelAr: "صالة جلوس فنية", category: "living" },
+  { src: "/images/portfolio/int-17-boardroom.jpg", labelEn: "AV Executive Boardroom", labelAr: "قاعة اجتماعات ذكية", category: "workspaces" },
+  { src: "/images/portfolio/int-17-dining.jpg", labelEn: "Open Dining & Living", labelAr: "غرفة طعام ومعيشة مفتوحة", category: "living" },
+  { src: "/images/portfolio/int-18-handchair.jpg", labelEn: "Sculptural Timber Chair", labelAr: "كرسي خشبي منحوت", category: "architecture" },
+  { src: "/images/portfolio/int-18-slats-prep.jpg", labelEn: "Wood Slat Installation", labelAr: "تنفيذ شرائح خشبية", category: "architecture" },
+  { src: "/images/portfolio/int-18-kitchenette.jpg", labelEn: "Compact Kitchenette", labelAr: "مطبخ عملي مدمج", category: "architecture" },
+  { src: "/images/portfolio/int-18-railing.jpg", labelEn: "Granite & Wrought-Iron Entry", labelAr: "مدخل جرانيت وحديد مشغول", category: "architecture" },
+  { src: "/images/portfolio/int-18-wood-counter.jpg", labelEn: "Live-Edge Timber Bar", labelAr: "بار خشب طبيعي", category: "architecture" },
+  { src: "/images/portfolio/int-18-kids-room.jpg", labelEn: "Youth Bedroom & Vanity", labelAr: "غرفة نوم شبابية", category: "bedrooms" },
+  { src: "/images/portfolio/int-18-wood-stairs.jpg", labelEn: "Crafted Oak Staircase", labelAr: "درج بلوط متقن", category: "architecture" },
+  { src: "/images/portfolio/int-18-villa-facade.jpg", labelEn: "Classic Marble Villa Portico", labelAr: "واجهة فيلا كلاسيكية بالرخام", category: "architecture" },
+  { src: "/images/portfolio/int-19-coffee-bar.jpg", labelEn: "Built-In Coffee Station", labelAr: "ركن قهوة مدمج", category: "architecture" },
+  { src: "/images/portfolio/int-19-dining-pendant.jpg", labelEn: "Warm Pendant Dining", labelAr: "طاولة طعام بإضاءة دافئة", category: "living" },
+  { src: "/images/portfolio/int-19-living-stairs.jpg", labelEn: "Duplex Living & Mezzanine", labelAr: "صالة دوبلكس وسلم داخلي", category: "living" },
+  { src: "/images/portfolio/int-19-dining-wide.jpg", labelEn: "Double-Height Dining Hall", labelAr: "صالة طعام فسيحة", category: "living" },
+  { src: "/images/portfolio/int-19-window-bed.jpg", labelEn: "Window-Seat Bedroom", labelAr: "غرفة نوم بجلسة شباك", category: "bedrooms" },
+  { src: "/images/portfolio/int-19-walkin-closet.jpg", labelEn: "LED-Lit Walk-In Closet", labelAr: "غرفة ملابس بإضاءة LED", category: "bedrooms" },
+  { src: "/images/portfolio/int-19-gaming-room.jpg", labelEn: "Modern Gaming & Media Studio", labelAr: "غرفة ألعاب ووسائط حديثة", category: "workspaces" },
+  { src: "/images/portfolio/int-19-wardrobe-dark.jpg", labelEn: "Custom Corner Dressing", labelAr: "وحدة ملابس زاوية مخصصة", category: "bedrooms" },
 ];
 
 export default function PortfolioPage() {
@@ -265,11 +293,47 @@ export default function PortfolioPage() {
   const [lightbox, setLightbox] = useState<{ src: string; label: string } | null>(
     null
   );
+  const [activeCategory, setActiveCategory] = useState<"all" | GalleryCategory>(
+    "all"
+  );
 
   const experienceList = isAr ? EXPERIENCE_AR : EXPERIENCE_EN;
   const milestonesList = isAr ? MILESTONES_AR : MILESTONES_EN;
   const securityList = isAr ? SECURITY_ITEMS_AR : SECURITY_ITEMS_EN;
   const smartHomeDevices = isAr ? SMART_HOME_DEVICES_AR : SMART_HOME_DEVICES_EN;
+
+  const visibleCategories =
+    activeCategory === "all"
+      ? GALLERY_CATEGORIES
+      : GALLERY_CATEGORIES.filter((cat) => cat.id === activeCategory);
+
+  const heroShowcase = [
+    {
+      src: "/images/portfolio/int-18-villa-facade.jpg",
+      tag: isAr ? "العمارة والتشطيبات" : "Architecture",
+      label: isAr ? "واجهة فيلا كلاسيكية بالرخام" : "Classic Marble Villa Portico",
+      span: "col-span-2",
+    },
+    {
+      src: "/images/portfolio/int-15-living.jpg",
+      tag: isAr ? "التصميم الداخلي" : "Interior Design",
+      label: isAr ? "صالة معيشة عصرية" : "Contemporary Living Lounge",
+      span: "",
+    },
+    {
+      src: "/images/portfolio/sec-networking.jpg",
+      tag: isAr ? "الشبكات والأمان" : "Security & Network",
+      label: isAr ? "البنية التحتية للشبكات" : "Enterprise Networking",
+      span: "",
+    },
+  ];
+
+  const heroStats = [
+    { value: "20+", label: isAr ? "سنة في الأنظمة والشبكات" : "Yrs IT & Security" },
+    { value: "15+", label: isAr ? "سنة تصميم داخلي" : "Yrs Interior Design" },
+    { value: "10+", label: isAr ? "سنوات مقاولات" : "Yrs Contracting" },
+    { value: "33+", label: isAr ? "مساحة منفذة" : "Featured Spaces" },
+  ];
 
   return (
     <section className="relative z-20 min-h-screen w-full overflow-x-clip bg-[#181512] text-[#D7C9B4] border-t border-[#D7C9B4]/10">
@@ -287,70 +351,189 @@ export default function PortfolioPage() {
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-10 pt-32 sm:pt-36 pb-24 space-y-28">
         {/* 1. Hero & About Us (Pages 1 & 3) */}
-        <ScrollFadeBlock backdropText="PORTFOLIO · FIRST-EB" className="space-y-8">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-9 bg-[#B6935B]" />
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-              {isAr
-                ? "فيرست إليمنت بيلدرز · معرض الأعمال"
-                : "First Element Builders · Portfolio"}
-            </p>
-          </div>
+        <ScrollFadeBlock backdropText="PORTFOLIO · FIRST-EB" className="space-y-10">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+            {/* Left: Hook Headline, Stats & Actions */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-9 bg-[#B6935B]" />
+                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
+                  {isAr
+                    ? "فيرست إليمنت بيلدرز · معرض الأعمال"
+                    : "First Element Builders · Portfolio"}
+                </p>
+              </div>
 
-          <h1 className="max-w-4xl text-4xl sm:text-5xl md:text-6xl font-light tracking-tight leading-[1.1] text-[#E6DAC7]">
-            {isAr ? (
-              <>
-                نقدّم{" "}
-                <span className="font-semibold text-[#F4ECE0]">الاحترافية</span>{" "}
-                في{" "}
-                <span className="italic font-normal text-[#B6935B]">مكانها الصحيح.</span>
-              </>
-            ) : (
-              <>
-                Delivering{" "}
-                <span className="font-semibold text-[#F4ECE0]">Professionality</span>{" "}
-                to Its{" "}
-                <span className="italic font-normal text-[#B6935B]">Right Place.</span>
-              </>
-            )}
-          </h1>
+              <h1 className="text-4xl sm:text-5xl md:text-[54px] font-light tracking-tight leading-[1.08] text-[#E6DAC7]">
+                {isAr ? (
+                  <>
+                    نقدّم{" "}
+                    <span className="font-semibold text-[#F4ECE0]">الاحترافية</span>{" "}
+                    في{" "}
+                    <span className="italic font-normal text-[#B6935B]">
+                      مكانها الصحيح.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Delivering{" "}
+                    <span className="font-semibold text-[#F4ECE0]">
+                      Professionality
+                    </span>{" "}
+                    to Its{" "}
+                    <span className="italic font-normal text-[#B6935B]">
+                      Right Place.
+                    </span>
+                  </>
+                )}
+              </h1>
 
-          <div className="grid gap-6 md:grid-cols-2 pt-2">
-            <div className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-7 sm:p-8 space-y-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
-                {isAr ? "من نحن" : "About Us"}
-              </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
+              <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/80 font-light max-w-xl">
                 {isAr
-                  ? "نحن مزوّد تقني مبتكر للغاية يقدم للشركات والمؤسسات والجهات الحكومية أحدث الحلول التقنية الذكية والخدمات الاستشارية."
-                  : "We are a highly innovative technology provider that offers businesses, organizations & government cutting-edge intelligent technical solutions & consulting services."}
+                  ? "من البناء والتشطيبات الفاخرة والتصميم الداخلي إلى أنظمة الشبكات والأمان والطاقة الشمسية والمنازل الذكية—نجمع الهندسة والتقنية تحت سقف واحد."
+                  : "From luxury civil contracting and bespoke interiors to enterprise networking, security, solar energy, and smart automation—bridging physical craft with intelligent technology."}
               </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
-                {isAr
-                  ? "نتمتع بكفاءة فريدة لتقديم حلول المقاولات المدنية والتصميم الداخلي المتخصصة في التصميم السكني والتجاري على حد سواء."
-                  : "We are uniquely qualified to deliver Civil contracting and interior designing solutions specializing in both residential and commercial design."}
-              </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
-                {isAr
-                  ? "نمتلك خبرة واسعة في أنظمة كاميرات المراقبة والأمان المصممة لمنع الدخول غير المصرح به ومراقبة النقاط الحساسة."
-                  : "We are accomplished in providing CCTV security & surveillance systems designed to prevent any unauthorized access & monitor critical points."}
-              </p>
+
+              {/* Highlight Metrics */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                {heroStats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-[#D7C9B4]/12 bg-[#221D19]/80 px-3.5 py-3"
+                  >
+                    <p className="text-xl sm:text-2xl font-semibold text-[#F4ECE0]">
+                      {stat.value}
+                    </p>
+                    <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-[#B6935B]">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Quick Actions */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href="#portfolio-gallery"
+                  className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition"
+                >
+                  {isAr ? "تصفح المعرض" : "Explore Gallery"}
+                </a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#221D19]/70 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition"
+                >
+                  {isAr ? "اطلب استشارة" : "Book Consultation"}
+                </a>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-[#B6935B]/35 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] p-7 sm:p-8 space-y-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
-                {isAr ? "التميز التقني والخبرة" : "Technical Excellence"}
-              </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
-                {isAr
-                  ? "نتميز في تقديم حلول تكنولوجيا المعلومات المتكاملة مثل أنظمة التحكم بالدخول، والحلول السمعية والبصرية والشاشات التفاعلية، وأنظمة النداء العام، وقاعات المؤتمرات والفصول الدراسية، وأمان وأتمتة المنازل الذكية، والشبكات ومعدات الطاقة الشمسية وتوريدها."
-                  : "We excel in providing IT-related solutions like Access control solutions, Audio Visual & interactive display solutions, Public access, Conference rooms & Classroom solutions, Smart home security & Automation solutions, Networking & Solar power equipment and supply."}
-              </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
-                {isAr
-                  ? "يمتلك فريقنا مهارات متطورة اكتسبها على مدار عقود من الخبرة ليس فقط في تكنولوجيا المعلومات والمقاولات، بل أيضًا في إدارة الأعمال عبر مختلف القطاعات الصناعية."
-                  : "Our team is equipped with a highly developed skillset acquired over decades of experience not only in IT and Contracting, but also in business processes across a range of industry sectors."}
-              </p>
+            {/* Right: Visual Bento Showcase */}
+            <div className="lg:col-span-6 grid grid-cols-2 items-start gap-3.5">
+              {heroShowcase.map((item) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  onClick={() =>
+                    setLightbox({ src: item.src, label: item.label })
+                  }
+                  className={`group relative ${item.span} overflow-hidden rounded-2xl border border-[#B6935B]/30 bg-[#221D19] text-start shadow-xl transition hover:border-[#B6935B] cursor-pointer`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.label}
+                    className="w-full h-auto block transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/90 via-[#181512]/20 to-transparent" />
+                  <div className="absolute bottom-3 inset-x-4 space-y-0.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B6935B]">
+                      {item.tag}
+                    </p>
+                    <p className="text-xs sm:text-sm font-medium text-[#F4ECE0]">
+                      {item.label}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 pt-2">
+            <div className="overflow-hidden rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] flex flex-col">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    src: "/images/services/01-construction.jpg",
+                    label: isAr ? "المقاولات المدنية والعمارة" : "Civil Contracting & Architecture",
+                  })
+                }
+                className="group relative w-full overflow-hidden cursor-pointer"
+              >
+                <img
+                  src="/images/services/01-construction.jpg"
+                  alt={isAr ? "المقاولات المدنية والعمارة" : "Civil Contracting & Architecture"}
+                  className="w-full h-auto block transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#221D19] via-transparent to-transparent" />
+              </button>
+              <div className="p-6 sm:p-8 pt-4 space-y-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
+                  {isAr ? "من نحن" : "About Us"}
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
+                  {isAr
+                    ? "نحن مزوّد تقني مبتكر للغاية يقدم للشركات والمؤسسات والجهات الحكومية أحدث الحلول التقنية الذكية والخدمات الاستشارية."
+                    : "We are a highly innovative technology provider that offers businesses, organizations & government cutting-edge intelligent technical solutions & consulting services."}
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
+                  {isAr
+                    ? "نتمتع بكفاءة فريدة لتقديم حلول المقاولات المدنية والتصميم الداخلي المتخصصة في التصميم السكني والتجاري على حد سواء."
+                    : "We are uniquely qualified to deliver Civil contracting and interior designing solutions specializing in both residential and commercial design."}
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
+                  {isAr
+                    ? "نمتلك خبرة واسعة في أنظمة كاميرات المراقبة والأمان المصممة لمنع الدخول غير المصرح به ومراقبة النقاط الحساسة."
+                    : "We are accomplished in providing CCTV security & surveillance systems designed to prevent any unauthorized access & monitor critical points."}
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-[#B6935B]/35 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] flex flex-col">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    src: "/images/portfolio/int-17-boardroom.jpg",
+                    label: isAr ? "قاعات الاجتماعات والأنظمة الذكية" : "AV, IT & Smart Infrastructure",
+                  })
+                }
+                className="group relative w-full overflow-hidden cursor-pointer"
+              >
+                <img
+                  src="/images/portfolio/int-17-boardroom.jpg"
+                  alt={isAr ? "قاعات الاجتماعات والأنظمة الذكية" : "AV, IT & Smart Infrastructure"}
+                  className="w-full h-auto block transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#221D19] via-transparent to-transparent" />
+              </button>
+              <div className="p-6 sm:p-8 pt-4 space-y-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
+                  {isAr ? "التميز التقني والخبرة" : "Technical Excellence"}
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
+                  {isAr
+                    ? "نتميز في تقديم حلول تكنولوجيا المعلومات المتكاملة مثل أنظمة التحكم بالدخول، والحلول السمعية والبصرية والشاشات التفاعلية، وأنظمة النداء العام، وقاعات المؤتمرات والفصول الدراسية، وأمان وأتمتة المنازل الذكية، والشبكات ومعدات الطاقة الشمسية وتوريدها."
+                    : "We excel in providing IT-related solutions like Access control solutions, Audio Visual & interactive display solutions, Public access, Conference rooms & Classroom solutions, Smart home security & Automation solutions, Networking & Solar power equipment and supply."}
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
+                  {isAr
+                    ? "يمتلك فريقنا مهارات متطورة اكتسبها على مدار عقود من الخبرة ليس فقط في تكنولوجيا المعلومات والمقاولات، بل أيضًا في إدارة الأعمال عبر مختلف القطاعات الصناعية."
+                    : "Our team is equipped with a highly developed skillset acquired over decades of experience not only in IT and Contracting, but also in business processes across a range of industry sectors."}
+                </p>
+              </div>
             </div>
           </div>
         </ScrollFadeBlock>
@@ -367,26 +550,64 @@ export default function PortfolioPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-[#B6935B]/40 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] p-7 sm:p-8 space-y-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
-                {isAr ? "رسالتنا" : "Mission"}
-              </p>
-              <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
-                {isAr
-                  ? "تقديم أفضل خدمات الأمان والحلول المصممة خصيصًا، ومساعدة عملائنا على امتلاك تحكم إداري كامل بأقل جهد."
-                  : "To offer the best security services and uniquely designed solutions. Helping our clients to have full managing control with the lowest effort."}
-              </p>
+            <div className="overflow-hidden rounded-2xl border border-[#B6935B]/40 bg-gradient-to-br from-[#2B231C] via-[#221D19] to-[#1A1613] flex flex-col">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    src: "/images/services/04-security.jpg",
+                    label: isAr ? "الأمان والتحكم المتكامل" : "Integrated Security & Control",
+                  })
+                }
+                className="group relative w-full overflow-hidden cursor-pointer"
+              >
+                <img
+                  src="/images/services/04-security.jpg"
+                  alt={isAr ? "الأمان والتحكم المتكامل" : "Integrated Security & Control"}
+                  className="w-full h-auto block transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#221D19] via-transparent to-transparent" />
+              </button>
+              <div className="p-6 sm:p-8 pt-4 space-y-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
+                  {isAr ? "رسالتنا" : "Mission"}
+                </p>
+                <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
+                  {isAr
+                    ? "تقديم أفضل خدمات الأمان والحلول المصممة خصيصًا، ومساعدة عملائنا على امتلاك تحكم إداري كامل بأقل جهد."
+                    : "To offer the best security services and uniquely designed solutions. Helping our clients to have full managing control with the lowest effort."}
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-7 sm:p-8 space-y-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
-                {isAr ? "رؤيتنا" : "Vision"}
-              </p>
-              <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
-                {isAr
-                  ? "أن نكون الأفضل من خلال علاقات استراتيجية طويلة الأمد مع عملائنا وتوظيف معرفتنا الصناعية وتقنياتنا لتقديم أفضل الحلول لهم."
-                  : "To be the best through long-term strategic relationships with our clients and utilizing our industry knowledge and technology to deliver the best solutions to our clients."}
-              </p>
+            <div className="overflow-hidden rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] flex flex-col">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightbox({
+                    src: "/images/services/02-interior.jpg",
+                    label: isAr ? "التصميم الداخلي والهندسة" : "Bespoke Design & Engineering",
+                  })
+                }
+                className="group relative w-full overflow-hidden cursor-pointer"
+              >
+                <img
+                  src="/images/services/02-interior.jpg"
+                  alt={isAr ? "التصميم الداخلي والهندسة" : "Bespoke Design & Engineering"}
+                  className="w-full h-auto block transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#221D19] via-transparent to-transparent" />
+              </button>
+              <div className="p-6 sm:p-8 pt-4 space-y-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B6935B]">
+                  {isAr ? "رؤيتنا" : "Vision"}
+                </p>
+                <p className="text-base sm:text-lg leading-relaxed text-[#E6DAC7] font-light">
+                  {isAr
+                    ? "أن نكون الأفضل من خلال علاقات استراتيجية طويلة الأمد مع عملائنا وتوظيف معرفتنا الصناعية وتقنياتنا لتقديم أفضل الحلول لهم."
+                    : "To be the best through long-term strategic relationships with our clients and utilizing our industry knowledge and technology to deliver the best solutions to our clients."}
+                </p>
+              </div>
             </div>
           </div>
         </ScrollFadeBlock>
@@ -400,6 +621,49 @@ export default function PortfolioPage() {
             <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
               {isAr ? "خبرتنا" : "Our Experience"}
             </h2>
+          </div>
+
+          <div className="grid grid-cols-2 items-start gap-3.5 sm:gap-5">
+            <button
+              type="button"
+              onClick={() =>
+                setLightbox({
+                  src: "/images/portfolio/int-15-office.jpg",
+                  label: isAr ? "مشاريع مؤسسية وتجارية متكاملة" : "20+ Years Across Industries",
+                })
+              }
+              className="group relative w-full overflow-hidden rounded-2xl border border-[#D7C9B4]/15 text-start cursor-pointer"
+            >
+              <img
+                src="/images/portfolio/int-15-office.jpg"
+                alt={isAr ? "مشاريع مؤسسية وتجارية متكاملة" : "20+ Years Across Industries"}
+                className="w-full h-auto block transition duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/85 via-transparent to-transparent" />
+              <span className="absolute bottom-3 inset-x-4 text-[11px] sm:text-xs font-medium text-[#EFE6D8]">
+                {isAr ? "مشاريع مؤسسية وتجارية متكاملة" : "20+ Years Across Industries"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setLightbox({
+                  src: "/images/portfolio/int-17-dining.jpg",
+                  label: isAr ? "تشطيبات سكنية وتصميم داخلي" : "Residential & Commercial Delivery",
+                })
+              }
+              className="group relative w-full overflow-hidden rounded-2xl border border-[#D7C9B4]/15 text-start cursor-pointer"
+            >
+              <img
+                src="/images/portfolio/int-17-dining.jpg"
+                alt={isAr ? "تشطيبات سكنية وتصميم داخلي" : "Residential & Commercial Delivery"}
+                className="w-full h-auto block transition duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/85 via-transparent to-transparent" />
+              <span className="absolute bottom-3 inset-x-4 text-[11px] sm:text-xs font-medium text-[#EFE6D8]">
+                {isAr ? "تشطيبات سكنية وتصميم داخلي" : "Residential & Commercial Delivery"}
+              </span>
+            </button>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -427,6 +691,34 @@ export default function PortfolioPage() {
               {isAr ? "أبرز المحطات" : "Our Milestones"}
             </h2>
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setLightbox({
+                src: "/images/portfolio/int-19-dining-wide.jpg",
+                label: isAr ? "من التأسيس في 2017 إلى التحالفات العالمية 2024" : "2017 Foundations to 2024 Global Alliances",
+              })
+            }
+            className="group relative w-full overflow-hidden rounded-2xl border border-[#B6935B]/30 text-start cursor-pointer"
+          >
+            <img
+              src="/images/portfolio/int-19-dining-wide.jpg"
+              alt={isAr ? "من التأسيس في 2017 إلى التحالفات العالمية 2024" : "2017 Foundations to 2024 Global Alliances"}
+              className="w-full h-auto block transition duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/90 via-[#181512]/25 to-transparent" />
+            <div className="absolute bottom-4 inset-x-5 flex items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm font-medium text-[#EFE6D8]">
+                {isAr
+                  ? "نمو متواصل من أول مشروع في 2017 إلى اتفاقيات التحالف الاستراتيجية"
+                  : "Steady growth from our first 2017 project to 2024 global alliance agreements"}
+              </p>
+              <span className="hidden sm:inline-block shrink-0 rounded-full border border-[#B6935B]/50 bg-[#181512]/70 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[#B6935B]">
+                2017 – 2024
+              </span>
+            </div>
+          </button>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {milestonesList.map((m) => (
@@ -496,12 +788,12 @@ export default function PortfolioPage() {
                   key={img.src}
                   type="button"
                   onClick={() => setLightbox(img)}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#D7C9B4]/15 bg-[#120f0d] cursor-pointer"
+                  className="group relative w-full overflow-hidden rounded-xl border border-[#D7C9B4]/15 cursor-pointer"
                 >
                   <img
                     src={img.src}
                     alt={img.label}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="w-full h-auto block transition duration-500 group-hover:scale-105"
                   />
                 </button>
               ))}
@@ -544,12 +836,12 @@ export default function PortfolioPage() {
                   key={img.src}
                   type="button"
                   onClick={() => setLightbox(img)}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#D7C9B4]/15 bg-[#120f0d] cursor-pointer"
+                  className="group relative w-full overflow-hidden rounded-xl border border-[#D7C9B4]/15 cursor-pointer"
                 >
                   <img
                     src={img.src}
                     alt={img.label}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="w-full h-auto block transition duration-500 group-hover:scale-105"
                   />
                 </button>
               ))}
@@ -636,7 +928,7 @@ export default function PortfolioPage() {
                       : "Trading & Smart Hardware Supply",
                   })
                 }
-                className="group relative aspect-[16/11] w-full overflow-hidden rounded-xl border border-[#D7C9B4]/15 bg-white cursor-pointer"
+                className="group relative w-full overflow-hidden rounded-xl border border-[#D7C9B4]/15 cursor-pointer"
               >
                 <img
                   src="/images/portfolio/trading-products.jpg"
@@ -645,7 +937,7 @@ export default function PortfolioPage() {
                       ? "منتجات التجارة والتوريد"
                       : "Trading & Smart Hardware Supply"
                   }
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  className="w-full h-auto block transition duration-500 group-hover:scale-105"
                 />
               </button>
             </div>
@@ -686,12 +978,12 @@ export default function PortfolioPage() {
                     key={img.src}
                     type="button"
                     onClick={() => setLightbox(img)}
-                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#D7C9B4]/15 bg-[#120f0d] cursor-pointer"
+                    className="group relative w-full overflow-hidden rounded-xl border border-[#D7C9B4]/15 cursor-pointer"
                   >
                     <img
                       src={img.src}
                       alt={img.label}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="w-full h-auto block transition duration-500 group-hover:scale-105"
                     />
                   </button>
                 ))}
@@ -741,12 +1033,12 @@ export default function PortfolioPage() {
                     : "Smart-Home IoT Control",
                 })
               }
-              className="lg:col-span-5 group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#B6935B]/35 bg-[#120f0d] cursor-pointer"
+              className="lg:col-span-5 group relative w-full overflow-hidden rounded-2xl border border-[#B6935B]/35 cursor-pointer"
             >
               <img
                 src="/images/portfolio/smarthome-iot.jpg"
                 alt={isAr ? "منظومة المنزل الذكي" : "Smart-Home IoT Control"}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                className="w-full h-auto block transition duration-500 group-hover:scale-105"
               />
             </button>
           </div>
@@ -779,15 +1071,18 @@ export default function PortfolioPage() {
           </div>
         </ScrollFadeBlock>
 
-        {/* 10. Interior Design Portfolio Gallery (Pages 15–19 — all 33 photos) */}
+        {/* 10. Interior Design Portfolio Gallery (Pages 15–19 — divided by space category) */}
         <ScrollFadeBlock
+          id="portfolio-gallery"
           backdropText="INTERIOR DESIGN PORTFOLIO"
-          className="space-y-8"
+          className="space-y-10 scroll-mt-28"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-                {isAr ? "أعمال منفذة ومصممة" : "Selected Works · 33 Projects"}
+                {isAr
+                  ? "أعمال منفذة ومصممة · 33 مشروعًا"
+                  : "Selected Works · 33 Projects"}
               </p>
               <h2 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
                 {isAr ? "معرض التصميم الداخلي" : "Interior Design Portfolio"}
@@ -798,27 +1093,92 @@ export default function PortfolioPage() {
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {INTERIOR_GALLERY.map((item) => {
-              const label = isAr ? item.labelAr : item.labelEn;
+          {/* Category Filter Tabs */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveCategory("all")}
+              className={`rounded-full border px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] transition cursor-pointer ${
+                activeCategory === "all"
+                  ? "border-[#B6935B] bg-[#B6935B]/20 text-[#F4ECE0]"
+                  : "border-[#D7C9B4]/15 bg-[#221D19]/70 text-[#D7C9B4]/75 hover:border-[#B6935B]/50 hover:text-[#EFE6D8]"
+              }`}
+            >
+              {isAr ? `الكل (${INTERIOR_GALLERY.length})` : `All (${INTERIOR_GALLERY.length})`}
+            </button>
+            {GALLERY_CATEGORIES.map((cat) => {
+              const count = INTERIOR_GALLERY.filter(
+                (item) => item.category === cat.id
+              ).length;
+              const isSelected = activeCategory === cat.id;
               return (
                 <button
-                  key={item.src}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setLightbox({ src: item.src, label })}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#D7C9B4]/15 bg-[#221D19] text-start transition hover:border-[#B6935B]/70 cursor-pointer"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`rounded-full border px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] transition cursor-pointer ${
+                    isSelected
+                      ? "border-[#B6935B] bg-[#B6935B]/20 text-[#F4ECE0]"
+                      : "border-[#D7C9B4]/15 bg-[#221D19]/70 text-[#D7C9B4]/75 hover:border-[#B6935B]/50 hover:text-[#EFE6D8]"
+                  }`}
                 >
-                  <img
-                    src={item.src}
-                    alt={label}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition" />
-                  <span className="absolute bottom-3 inset-x-4 text-xs font-medium tracking-wide text-[#EFE6D8]">
-                    {label}
-                  </span>
+                  {isAr ? `${cat.labelAr} (${count})` : `${cat.labelEn} (${count})`}
                 </button>
+              );
+            })}
+          </div>
+
+          {/* Divided Category Subsections */}
+          <div className="space-y-12">
+            {visibleCategories.map((cat, idx) => {
+              const items = INTERIOR_GALLERY.filter(
+                (item) => item.category === cat.id
+              );
+              const sectionNumber = String(idx + 1).padStart(2, "0");
+              return (
+                <div
+                  key={cat.id}
+                  className="space-y-5 pt-6 border-t border-[#D7C9B4]/12 first:pt-0 first:border-t-0"
+                >
+                  <div className="flex items-baseline justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-semibold tracking-[0.25em] text-[#B6935B]">
+                        {sectionNumber}
+                      </span>
+                      <h3 className="text-xl sm:text-2xl font-light tracking-tight text-[#EFE6D8]">
+                        {isAr ? cat.labelAr : cat.labelEn}
+                      </h3>
+                    </div>
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#D7C9B4]/55">
+                      {isAr ? `${items.length} صور` : `${items.length} Photos`}
+                    </span>
+                  </div>
+
+                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
+                    {items.map((item) => {
+                      const label = isAr ? item.labelAr : item.labelEn;
+                      return (
+                        <button
+                          key={item.src}
+                          type="button"
+                          onClick={() => setLightbox({ src: item.src, label })}
+                          className="group relative mb-4 break-inside-avoid w-full block overflow-hidden rounded-2xl border border-[#D7C9B4]/15 text-start transition hover:border-[#B6935B]/70 cursor-pointer"
+                        >
+                          <img
+                            src={item.src}
+                            alt={label}
+                            loading="lazy"
+                            className="w-full h-auto block transition duration-500 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#181512]/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition" />
+                          <span className="absolute bottom-3 inset-x-4 text-xs font-medium tracking-wide text-[#EFE6D8]">
+                            {label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </div>
