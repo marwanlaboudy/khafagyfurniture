@@ -868,7 +868,10 @@ export default function ServicesCoverflow({ services }: ServicesCoverflowProps) 
 
         {/* Controls + Pagination Dots */}
         <div className="flex flex-col items-center gap-2">
-          <div className="inline-flex items-center gap-2.5 sm:gap-4 rounded-full border border-[#D7C9B4]/20 bg-[#241F1B]/95 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[#EFE6D8] shadow-lg">
+          <div
+            dir="ltr"
+            className="inline-flex items-center gap-2.5 sm:gap-4 rounded-full border border-[#D7C9B4]/20 bg-[#241F1B]/95 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[#EFE6D8] shadow-lg"
+          >
             <button
               type="button"
               onClick={() => goByDelta(-1)}

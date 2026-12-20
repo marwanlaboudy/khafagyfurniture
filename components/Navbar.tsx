@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
-
-const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
-  "كنت حابب أتواصل معاكم"
-)}`;
+import ContactRegionModal from "@/components/ContactRegionModal";
 
 export default function Navbar() {
   const { isAr, toggleLang } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpenContact = () => setContactModalOpen(true);
+    window.addEventListener("ktc:openContact", onOpenContact);
+    return () => window.removeEventListener("ktc:openContact", onOpenContact);
+  }, []);
 
   const smoothScrollToElement = (target: HTMLElement, offset = 0) => {
     const startY = window.scrollY;
@@ -85,20 +89,32 @@ export default function Navbar() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -14 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[70] w-[min(94vw,1220px)]"
+        className="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[70] w-[min(96vw,1440px)]"
       >
         <nav
           aria-label="Primary"
           className="flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-white/25 bg-white/[0.08] px-4 sm:px-7 py-2.5 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.18)]"
         >
           {/* Left: Brand */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0" dir="ltr">
-            <span className="font-serif text-lg sm:text-[26px] font-light tracking-[0.16em] sm:tracking-[0.2em] text-[#f6f2ea]">
-              FIRST-EB
+          <Link
+            href="/"
+            className="flex items-center gap-2 sm:gap-3 shrink-0"
+            dir={isAr ? "rtl" : "ltr"}
+          >
+            <span
+              className={`font-serif text-lg sm:text-[26px] font-light text-[#f6f2ea] whitespace-nowrap ${
+                isAr ? "tracking-normal" : "tracking-[0.16em] sm:tracking-[0.2em]"
+              }`}
+            >
+              {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
             </span>
             <span className="block h-3.5 sm:h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
-            <span className="inline-block text-[7.5px] sm:text-[9.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#f3b64a] whitespace-nowrap">
-              {isAr ? "عمارة وشبكات ذكية" : "Architecture & Network"}
+            <span
+              className={`inline-block text-[9px] sm:text-[10.5px] font-semibold uppercase text-[#f3b64a] whitespace-nowrap ${
+                isAr ? "tracking-normal" : "tracking-[0.14em] sm:tracking-[0.26em]"
+              }`}
+            >
+              {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
             </span>
           </Link>
 
@@ -108,7 +124,7 @@ export default function Navbar() {
               <Link
                 href="/?view=home"
                 onClick={handleHomeClick}
-                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+                className="text-xs sm:text-[13px] font-normal uppercase tracking-[0.18em] text-[#f6f2ea]/90 hover:text-white transition-colors whitespace-nowrap"
               >
                 {isAr ? "الرئيسية" : "Home"}
               </Link>
@@ -119,9 +135,9 @@ export default function Navbar() {
             <li>
               <Link
                 href="/projects"
-                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+                className="text-xs sm:text-[13px] font-normal uppercase tracking-[0.18em] text-[#f6f2ea]/90 hover:text-white transition-colors whitespace-nowrap"
               >
-                {isAr ? "المشاريع" : "Projects"}
+                {isAr ? "سابقة الأعمال" : "Projects"}
               </Link>
             </li>
             <li aria-hidden="true">
@@ -130,9 +146,9 @@ export default function Navbar() {
             <li>
               <Link
                 href="/portfolio"
-                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+                className="text-xs sm:text-[13px] font-normal uppercase tracking-[0.18em] text-[#f6f2ea]/90 hover:text-white transition-colors whitespace-nowrap"
               >
-                {isAr ? "المعرض" : "Portfolio"}
+                {isAr ? "ملف تعريف الشركة" : "Portfolio"}
               </Link>
             </li>
             <li aria-hidden="true">
@@ -142,7 +158,7 @@ export default function Navbar() {
               <Link
                 href="/?view=services"
                 onClick={handleSectionClick("services-section", "ktc:openServices", 24)}
-                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+                className="text-xs sm:text-[13px] font-normal uppercase tracking-[0.18em] text-[#f6f2ea]/90 hover:text-white transition-colors whitespace-nowrap"
               >
                 {isAr ? "الخدمات" : "Services"}
               </Link>
@@ -154,7 +170,7 @@ export default function Navbar() {
               <Link
                 href="/?view=about"
                 onClick={handleSectionClick("about-section", "ktc:openAbout")}
-                className="text-[10.5px] font-normal uppercase tracking-[0.24em] text-[#f6f2ea]/90 hover:text-white transition-colors"
+                className="text-xs sm:text-[13px] font-normal uppercase tracking-[0.18em] text-[#f6f2ea]/90 hover:text-white transition-colors whitespace-nowrap"
               >
                 {isAr ? "عن الشركة" : "About"}
               </Link>
@@ -163,21 +179,20 @@ export default function Navbar() {
               <span className="block h-1 w-1 rounded-full bg-white/35" />
             </li>
             <li>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-white/[0.06] px-4 py-1.5 text-[10.5px] font-normal uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => setContactModalOpen(true)}
+                className="inline-flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-white/[0.06] px-4 py-1.5 text-xs sm:text-[13px] font-normal uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-[#DF9926]/20 hover:border-[#DF9926] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {isAr ? "تواصل معنا" : "Contact Us"}
-              </a>
+              </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={toggleLang}
                 aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
-                className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10.5px] font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 hover:border-white/45 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs sm:text-[13px] font-medium tracking-wide text-[#f6f2ea] hover:bg-white/20 hover:border-white/45 transition-colors whitespace-nowrap cursor-pointer"
               >
                 {isAr ? "EN" : "العربية"}
               </button>
@@ -280,12 +295,20 @@ export default function Navbar() {
               <div className="space-y-6">
                 {/* Sidebar Header */}
                 <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                  <div dir="ltr">
-                    <span className="block font-serif text-xl font-light tracking-[0.2em] text-[#f6f2ea]">
-                      FIRST-EB
+                  <div dir={isAr ? "rtl" : "ltr"}>
+                    <span
+                      className={`block font-serif text-xl font-light text-[#f6f2ea] ${
+                        isAr ? "tracking-normal" : "tracking-[0.2em]"
+                      }`}
+                    >
+                      {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
                     </span>
-                    <span className="block mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#f3b64a]">
-                      {isAr ? "عمارة وشبكات ذكية" : "Architecture & Network"}
+                    <span
+                      className={`block mt-0.5 text-[9.5px] font-semibold uppercase text-[#f3b64a] ${
+                        isAr ? "tracking-normal" : "tracking-[0.22em]"
+                      }`}
+                    >
+                      {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
                     </span>
                   </div>
                   <button
@@ -317,7 +340,7 @@ export default function Navbar() {
                         setMobileOpen(false);
                         handleHomeClick(e);
                       }}
-                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-medium uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-white/15 transition"
                     >
                       {isAr ? "الرئيسية" : "Home"}
                     </Link>
@@ -326,18 +349,18 @@ export default function Navbar() {
                     <Link
                       href="/projects"
                       onClick={() => setMobileOpen(false)}
-                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-medium uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-white/15 transition"
                     >
-                      {isAr ? "المشاريع" : "Projects"}
+                      {isAr ? "سابقة الأعمال" : "Projects"}
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/portfolio"
                       onClick={() => setMobileOpen(false)}
-                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-medium uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-white/15 transition"
                     >
-                      {isAr ? "المعرض" : "Portfolio"}
+                      {isAr ? "ملف تعريف الشركة" : "Portfolio"}
                     </Link>
                   </li>
                   <li>
@@ -347,7 +370,7 @@ export default function Navbar() {
                         setMobileOpen(false);
                         handleSectionClick("services-section", "ktc:openServices", 24)(e);
                       }}
-                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-medium uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-white/15 transition"
                     >
                       {isAr ? "الخدمات" : "Services"}
                     </Link>
@@ -359,7 +382,7 @@ export default function Navbar() {
                         setMobileOpen(false);
                         handleSectionClick("about-section", "ktc:openAbout")(e);
                       }}
-                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-white/15 transition"
+                      className="block rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-medium uppercase tracking-[0.18em] text-[#f6f2ea] hover:bg-white/15 transition"
                     >
                       {isAr ? "عن الشركة" : "About"}
                     </Link>
@@ -367,15 +390,16 @@ export default function Navbar() {
                 </ul>
 
                 <div className="space-y-2.5 border-t border-white/15 pt-5">
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/30 transition"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setContactModalOpen(true);
+                    }}
+                    className="w-full flex items-center justify-center rounded-full border border-[#DF9926]/80 bg-[#DF9926]/15 px-4 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#f6f2ea] hover:bg-[#DF9926]/30 transition cursor-pointer"
                   >
                     {isAr ? "تواصل معنا" : "Contact Us"}
-                  </a>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -440,13 +464,18 @@ export default function Navbar() {
               {/* Subtle Brand Footer */}
               <div className="pt-6 border-t border-white/10 text-[10px] uppercase tracking-[0.2em] text-[#f6f2ea]/55">
                 {isAr
-                  ? "فيرست إليمنت بيلدرز · حلول متكاملة"
+                  ? "بناة العنصر الأول · حلول متكاملة"
                   : "First Element Builders"}
               </div>
             </motion.aside>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ContactRegionModal
+        open={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+      />
     </>
   );
 }

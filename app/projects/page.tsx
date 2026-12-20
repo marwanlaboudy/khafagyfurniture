@@ -430,7 +430,7 @@ export default function ProjectsPage() {
             </h2>
             <p className="max-w-2xl text-sm sm:text-base text-[#D7C9B4]/80 font-light">
               {isAr
-                ? "أنظمة مراقبة بالكاميرات على مدار الساعة، والتحكم بالدخول، وغرف المراقبة المركزية."
+                ? "أنظمة مراقبة بالكاميرات على مدار الساعة، وأنظمة التحكم، وغرف المراقبة المركزية."
                 : "24/7 CCTV surveillance, unified multi-camera monitoring walls, and enterprise access control systems."}
             </p>
           </div>

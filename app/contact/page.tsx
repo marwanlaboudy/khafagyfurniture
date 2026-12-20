@@ -5,7 +5,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { useLanguage } from "@/context/LanguageContext";
 
-const WHATSAPP_NUMBER = "201022667664";
+const WHATSAPP_NUMBER = "96879990301";
 const WHATSAPP_MESSAGE = "كنت حابب أتواصل معاكم";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   WHATSAPP_MESSAGE
@@ -24,7 +24,7 @@ export default function ContactPage() {
 
       <div className="max-w-md w-full rounded-3xl border border-[#DF9926]/40 bg-white/[0.03] backdrop-blur-xl p-8 text-center space-y-5 shadow-2xl">
         <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#DF9926]">
-          {isAr ? "FIRST-EB · فيرست إليمنت بيلدرز" : "FIRST-EB · First Element Builders"}
+          {isAr ? "FIRST-EB · بناة العنصر الأول" : "FIRST-EB · First Element Builders"}
         </p>
         <h1 className="text-2xl sm:text-3xl font-light text-white">
           {isAr ? "جاري التحويل إلى واتساب" : "Redirecting to WhatsApp"}

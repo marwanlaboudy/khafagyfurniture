@@ -336,7 +336,7 @@ export default function Page() {
                 <div className="mt-3 flex items-center gap-2.5 sm:gap-3">
                   <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
                   <p className="text-[10px] sm:text-sm md:text-base font-semibold uppercase tracking-[0.22em] sm:tracking-[0.38em] text-[#DF9926] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]">
-                    {isAr ? "فيرست إليمنت بيلدرز" : "First Element Builders"}
+                    {isAr ? "بناة العنصر الأول" : "First Element Builders"}
                   </p>
                   <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
                 </div>

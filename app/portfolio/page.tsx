@@ -10,9 +10,14 @@ import {
   useTransform,
 } from "framer-motion";
 import Navbar from "@/components/Navbar";
+import {
+  EGYPT_WHATSAPP_URL,
+  OMAN_WHATSAPP_URL,
+  openContactChooser,
+} from "@/components/ContactRegionModal";
 import { useLanguage } from "@/context/LanguageContext";
 
-const WHATSAPP_URL = `https://wa.me/96892800014?text=${encodeURIComponent(
+const WHATSAPP_URL = `https://wa.me/96879990301?text=${encodeURIComponent(
   "كنت حابب أتواصل معاكم"
 )}`;
 
@@ -167,8 +172,8 @@ const SECURITY_ITEMS_AR = [
     body: "نصمم ونركب ونصين ونراقب نظام الفيديو المثالي لمتطلباتك لأي مساحة سواء كانت سكنية أو تجارية أو صناعية.",
   },
   {
-    title: "حلول التحكم بالدخول",
-    body: "أحد أكثر الطرق موثوقية لحماية أصولك ومعلوماتك. نصمم ونركب أنظمة التحكم بالدخول لتأمين غرف الخوادم والغرف والمصاعد والأبواب والجراجات مع أتمتة البوابات.",
+    title: "حلول أنظمة التحكم",
+    body: "أحد أكثر الطرق موثوقية لحماية أصولك ومعلوماتك. نصمم ونركب أنظمة التحكم لتأمين غرف الخوادم والغرف والمصاعد والأبواب والجراجات مع أتمتة البوابات.",
   },
   {
     title: "حلول الصوتيات والشاشات التفاعلية",
@@ -359,7 +364,7 @@ export default function PortfolioPage() {
                 <span className="h-px w-9 bg-[#B6935B]" />
                 <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
                   {isAr
-                    ? "فيرست إليمنت بيلدرز · معرض الأعمال"
+                    ? "بناة العنصر الأول · معرض الأعمال"
                     : "First Element Builders · Portfolio"}
                 </p>
               </div>
@@ -419,14 +424,13 @@ export default function PortfolioPage() {
                 >
                   {isAr ? "تصفح المعرض" : "Explore Gallery"}
                 </a>
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#221D19]/70 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition"
-                >
-                  {isAr ? "اطلب استشارة" : "Book Consultation"}
-                </a>
+              <button
+                type="button"
+                onClick={openContactChooser}
+                className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#221D19]/70 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition cursor-pointer"
+              >
+                {isAr ? "اطلب استشارة" : "Book Consultation"}
+              </button>
               </div>
             </div>
 
@@ -525,7 +529,7 @@ export default function PortfolioPage() {
                 </p>
                 <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
                   {isAr
-                    ? "نتميز في تقديم حلول تكنولوجيا المعلومات المتكاملة مثل أنظمة التحكم بالدخول، والحلول السمعية والبصرية والشاشات التفاعلية، وأنظمة النداء العام، وقاعات المؤتمرات والفصول الدراسية، وأمان وأتمتة المنازل الذكية، والشبكات ومعدات الطاقة الشمسية وتوريدها."
+                    ? "نتميز في تقديم حلول تكنولوجيا المعلومات المتكاملة مثل أنظمة التحكم، والحلول السمعية والبصرية والشاشات التفاعلية، وأنظمة النداء العام، وقاعات المؤتمرات والفصول الدراسية، وأمان وأتمتة المنازل الذكية، والشبكات ومعدات الطاقة الشمسية وتوريدها."
                     : "We excel in providing IT-related solutions like Access control solutions, Audio Visual & interactive display solutions, Public access, Conference rooms & Classroom solutions, Smart home security & Automation solutions, Networking & Solar power equipment and supply."}
                 </p>
                 <p className="text-sm sm:text-base leading-relaxed text-[#D7C9B4]/85 font-light">
@@ -769,7 +773,7 @@ export default function PortfolioPage() {
               {[
                 {
                   src: "/images/portfolio/sec-access-control.jpg",
-                  label: isAr ? "أنظمة التحكم بالدخول" : "Access Control Systems",
+                  label: isAr ? "أنظمة التحكم" : "Access Control Systems",
                 },
                 {
                   src: "/images/portfolio/sec-cctv.jpg",
@@ -1200,14 +1204,13 @@ export default function PortfolioPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition"
+              <button
+                type="button"
+                onClick={openContactChooser}
+                className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition cursor-pointer"
               >
                 {isAr ? "راسلنا على واتساب" : "WhatsApp Us"}
-              </a>
+              </button>
               <Link
                 href="/"
                 className="inline-flex items-center justify-center rounded-full border border-[#D7C9B4]/30 bg-[#181512]/60 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.22em] text-[#D7C9B4] hover:border-[#B6935B] hover:text-[#EFE6D8] transition"
@@ -1219,11 +1222,13 @@ export default function PortfolioPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2 border-t border-[#D7C9B4]/12">
             <a
-              href="tel:+201113846111"
+              href={EGYPT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
-                {isAr ? "رقم الهاتف" : "Phone Number"}
+                {isAr ? "واتساب · مصر" : "WhatsApp · Egypt"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
                 +20-1113846111
@@ -1231,33 +1236,33 @@ export default function PortfolioPage() {
             </a>
 
             <a
-              href={WHATSAPP_URL}
+              href={OMAN_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
-                {isAr ? "واتساب" : "WhatsApp"}
+                {isAr ? "واتساب · عُمان" : "WhatsApp · Oman"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
-                +968-92800014
+                +968-79990301
               </p>
             </a>
 
             <a
-              href="mailto:info@khafagy-trading.com"
+              href="mailto:info@first-eb.com"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
                 {isAr ? "البريد الإلكتروني" : "Email"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8] break-all" dir="ltr">
-                info@khafagy-trading.com
+                info@first-eb.com
               </p>
             </a>
 
             <a
-              href="https://www.khafagy-trading.com"
+              href="https://www.first-eb.com"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
@@ -1266,7 +1271,7 @@ export default function PortfolioPage() {
                 {isAr ? "الموقع الإلكتروني" : "Website"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
-                www.khafagy-trading.com
+                www.first-eb.com
               </p>
             </a>
           </div>

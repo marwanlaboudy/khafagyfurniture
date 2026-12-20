@@ -4,6 +4,11 @@ import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import ServicesCoverflow, { type ServiceItem } from "@/components/ServicesCoverflow";
+import {
+  EGYPT_WHATSAPP_URL,
+  OMAN_WHATSAPP_URL,
+  openContactChooser,
+} from "@/components/ContactRegionModal";
 import { useLanguage } from "@/context/LanguageContext";
 
 const HIGHLIGHTS = [
@@ -130,21 +135,6 @@ const SERVICES: ServiceItem[] = [
   },
 ];
 
-const LEADERSHIP = [
-  {
-    role: "Chairman",
-    title: "Strategic Direction & Governance",
-    description:
-      "Guiding First Element Builders with decades of cross-sector leadership in civil contracting, enterprise technology, and long-term client partnerships.",
-  },
-  {
-    role: "CEO",
-    title: "Executive Operations & Innovation",
-    description:
-      "Driving intelligent technical solutions, integrated construction, solar systems, and end-to-end delivery across residential, commercial, and government projects.",
-  },
-];
-
 const HIGHLIGHTS_AR = [
   {
     label: "تراثنا",
@@ -198,12 +188,12 @@ const SERVICES_AR: ServiceItem[] = [
   {
     number: "03",
     category: "الأمان والمراقبة",
-    title: "كاميرات المراقبة والتحكم بالدخول",
+    title: "كاميرات المراقبة وأنظمة التحكم",
     description:
       "هندسة أمنية متكاملة لمنع الدخول غير المصرح به ومراقبة النقاط الحساسة وحماية الأفراد والأصول والمنشآت.",
     items: [
       "كاميرات مراقبة CCTV ومراقبة مستمرة على مدار الساعة",
-      "أنظمة التحكم بالدخول بالبصمة والبطاقات",
+      "أنظمة التحكم بالبصمة والبطاقات",
       "إدارة الدخول العام ومراقبة المحيط",
     ],
     image: "/images/services/04-security.jpg",
@@ -226,7 +216,7 @@ const SERVICES_AR: ServiceItem[] = [
   {
     number: "05",
     category: "تكنولوجيا المعلومات والصوتيات",
-    title: "الشبكات والصوتيات والقاعات والتجارة",
+    title: "الشبكات وأنظمة التحكم الذكية",
     description:
       "بنية تحتية متطورة لتكنولوجيا المعلومات، ومساحات عرض سمعية وبصرية، واستشارات فنية، وتوريد معدات متخصصة.",
     items: [
@@ -266,21 +256,6 @@ const SERVICES_AR: ServiceItem[] = [
     image: "/images/services/08-automated-gates.jpg",
     hideVideo: true,
     tryType: "gates",
-  },
-];
-
-const LEADERSHIP_AR = [
-  {
-    role: "رئيس مجلس الإدارة",
-    title: "التوجيه الاستراتيجي والحوكمة",
-    description:
-      "قيادة فيرست إليمنت بيلدرز بعقود من الخبرة عبر القطاعات في المقاولات المدنية وتكنولوجيا المؤسسات والشراكات طويلة الأمد.",
-  },
-  {
-    role: "الرئيس التنفيذي",
-    title: "العمليات التنفيذية والابتكار",
-    description:
-      "قيادة الحلول التقنية الذكية والبناء المتكامل وأنظمة الطاقة الشمسية والتنفيذ الشامل للمشاريع السكنية والتجارية والحكومية.",
   },
 ];
 
@@ -346,7 +321,7 @@ function ScrollFadeBlock({
   );
 }
 
-const WHATSAPP_URL = `https://wa.me/201022667664?text=${encodeURIComponent(
+const WHATSAPP_URL = `https://wa.me/96879990301?text=${encodeURIComponent(
   "كنت حابب أتواصل معاكم"
 )}`;
 
@@ -358,7 +333,6 @@ export default function AboutSection({
   const { isAr } = useLanguage();
   const highlights = isAr ? HIGHLIGHTS_AR : HIGHLIGHTS;
   const servicesList = isAr ? SERVICES_AR : SERVICES;
-  const leadershipList = isAr ? LEADERSHIP_AR : LEADERSHIP;
 
   return (
     <section
@@ -382,7 +356,7 @@ export default function AboutSection({
             <span className="h-px w-9 bg-[#B6935B]" />
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
               {isAr
-                ? "فيرست إليمنت بيلدرز · تجارة ومقاولات"
+                ? "بناة العنصر الأول · تجارة ومقاولات"
                 : "First Element Builders · Trading & Contracting"}
             </p>
           </div>
@@ -407,7 +381,7 @@ export default function AboutSection({
 
           <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-[#D7C9B4]/80 font-light">
             {isAr
-              ? "فيرست إليمنت بيلدرز شركة رائدة ومبتكرة في مجال التكنولوجيا والمقاولات، تقدم للشركات والمؤسسات والجهات الحكومية أحدث الحلول التقنية الذكية والخدمات الاستشارية والمقاولات المدنية والتصميم الداخلي وأنظمة الطاقة الشمسية والأمن المؤسسي."
+              ? "بناة العنصر الأول شركة رائدة ومبتكرة في مجال التكنولوجيا والمقاولات، تقدم للشركات والمؤسسات والجهات الحكومية أحدث الحلول التقنية الذكية والخدمات الاستشارية والمقاولات المدنية والتصميم الداخلي وأنظمة الطاقة الشمسية والأمن المؤسسي."
               : "First Element Builders is a highly innovative technology and contracting provider offering businesses, organizations, and government entities cutting-edge intelligent technical solutions, consulting services, civil contracting, interior design, solar power systems, and enterprise security."}
           </p>
 
@@ -476,7 +450,7 @@ export default function AboutSection({
                     "المقاولات المدنية والبناء والتجديد الإنشائي",
                     "التصميم الداخلي السكني والتجاري",
                     "أنظمة الطاقة الشمسية وتوريد معداتها",
-                    "كاميرات المراقبة والتحكم بالدخول",
+                    "كاميرات المراقبة وأنظمة التحكم",
                     "أمان المنزل الذكي والإضاءة والأتمتة",
                     "الشبكات والصوتيات وشاشات المؤتمرات والفصول والتجارة",
                   ]
@@ -539,42 +513,6 @@ export default function AboutSection({
           </div>
         </ScrollFadeBlock>
 
-        {/* Top Management */}
-        <ScrollFadeBlock backdropText="LEADERSHIP" className="space-y-8">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#B6935B]">
-              {isAr ? "القيادة" : "Leadership"}
-            </p>
-            <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
-              {isAr ? "الإدارة العليا" : "Top Management"}
-            </h3>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            {leadershipList.map((leader, index) => (
-              <div
-                key={leader.role}
-                className="flex items-start gap-5 rounded-2xl border border-[#D7C9B4]/12 bg-[#221D19] p-6 sm:p-7"
-              >
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#B6935B]/60 bg-[#B6935B]/15 text-xs font-semibold uppercase tracking-widest text-[#B6935B]">
-                  {index === 0 ? "CH" : "CEO"}
-                </div>
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B6935B]">
-                    {leader.role}
-                  </p>
-                  <h4 className="text-lg font-medium text-[#EFE6D8]">
-                    {leader.title}
-                  </h4>
-                  <p className="text-sm leading-relaxed text-[#D7C9B4]/75 font-light">
-                    {leader.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </ScrollFadeBlock>
-
         {/* Contact / Where to Find Us */}
         <ScrollFadeBlock
           id="contact"
@@ -586,19 +524,18 @@ export default function AboutSection({
                 {isAr ? "أين تجدنا" : "Where to Find Us"}
               </p>
               <h3 className="text-3xl sm:text-4xl font-light tracking-tight text-[#EFE6D8]">
-                {isAr ? "تواصل مع فيرست إليمنت بيلدرز" : "Contact First Element Builders"}
+                {isAr ? "تواصل مع بناة العنصر الأول" : "Contact First Element Builders"}
               </h3>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition"
+              <button
+                type="button"
+                onClick={openContactChooser}
+                className="inline-flex items-center justify-center rounded-full border border-[#B6935B] bg-[#D7C9B4] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#181512] hover:bg-[#EFE6D8] transition cursor-pointer"
               >
                 {isAr ? "راسلنا على واتساب" : "WhatsApp Us"}
-              </a>
+              </button>
               {showBackToResidence && (
                 <Link
                   href="/"
@@ -610,13 +547,15 @@ export default function AboutSection({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3 pt-2 border-t border-[#D7C9B4]/12">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2 border-t border-[#D7C9B4]/12">
             <a
-              href="tel:+201113846111"
+              href={EGYPT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
-                {isAr ? "الهاتف" : "Phone"}
+                {isAr ? "واتساب · مصر" : "WhatsApp · Egypt"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
                 +20-1113846111
@@ -624,19 +563,33 @@ export default function AboutSection({
             </a>
 
             <a
-              href="mailto:info@khafagy-trading.com"
+              href={OMAN_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
+            >
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
+                {isAr ? "واتساب · عُمان" : "WhatsApp · Oman"}
+              </p>
+              <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
+                +968-79990301
+              </p>
+            </a>
+
+            <a
+              href="mailto:info@first-eb.com"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
             >
               <p className="text-[10px] uppercase tracking-[0.28em] text-[#D7C9B4]/55">
                 {isAr ? "البريد الإلكتروني" : "E-mail"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8] break-all" dir="ltr">
-                info@khafagy-trading.com
+                info@first-eb.com
               </p>
             </a>
 
             <a
-              href="https://www.khafagy-trading.com"
+              href="https://www.first-eb.com"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-xl border border-[#D7C9B4]/12 bg-[#181512]/65 p-5 hover:border-[#B6935B]/60 transition space-y-1"
@@ -645,7 +598,7 @@ export default function AboutSection({
                 {isAr ? "الموقع الإلكتروني" : "Website"}
               </p>
               <p className="text-sm sm:text-base font-medium text-[#EFE6D8]" dir="ltr">
-                www.khafagy-trading.com
+                www.first-eb.com
               </p>
             </a>
           </div>
