@@ -110,29 +110,21 @@ export default function Navbar() {
               priority
               className="h-8 w-auto sm:h-10 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] shrink-0"
             />
-            <div className="flex flex-col items-start gap-0.5 min-w-0 sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <span
-                className={`font-serif text-base sm:text-[26px] font-light leading-none text-[#f6f2ea] whitespace-nowrap ${
-                  isAr ? "tracking-normal" : "tracking-[0.16em] sm:tracking-[0.2em]"
+                className={`font-serif text-sm sm:text-[26px] font-light leading-none text-[#f6f2ea] whitespace-nowrap ${
+                  isAr ? "tracking-normal" : "tracking-[0.14em] sm:tracking-[0.2em]"
                 }`}
               >
                 {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
               </span>
-              <span className="hidden sm:block h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
+              <span className="block h-3 sm:h-4 w-px bg-[#DF9926]/50 shrink-0" aria-hidden="true" />
               <span
-                className={`inline-block text-[7.5px] leading-tight sm:text-[10px] sm:text-center font-semibold uppercase text-[#f3b64a] sm:whitespace-nowrap ${
-                  isAr ? "tracking-normal" : "tracking-[0.12em] sm:tracking-[0.22em]"
+                className={`inline-block text-[7.5px] leading-none sm:text-[10.5px] font-semibold uppercase text-[#f3b64a] whitespace-nowrap ${
+                  isAr ? "tracking-normal" : "tracking-[0.06em] sm:tracking-[0.2em]"
                 }`}
               >
-                {isAr ? (
-                  "عمارة ومقاولات شبكات"
-                ) : (
-                  <>
-                    Arch. &amp; network
-                    <br />
-                    Contrac.
-                  </>
-                )}
+                {isAr ? "عمارة ومقاولات شبكات" : "Arch. & network Contrac."}
               </span>
             </div>
           </Link>
