@@ -120,11 +120,19 @@ export default function Navbar() {
               </span>
               <span className="block h-3 sm:h-4 w-px bg-[#DF9926]/50 shrink-0" aria-hidden="true" />
               <span
-                className={`inline-block text-[7.5px] leading-none sm:text-[10.5px] font-semibold uppercase text-[#f3b64a] whitespace-nowrap ${
+                className={`inline-block text-start text-[7.5px] leading-tight sm:text-[10px] font-semibold uppercase text-[#f3b64a] whitespace-nowrap ${
                   isAr ? "tracking-normal" : "tracking-[0.06em] sm:tracking-[0.2em]"
                 }`}
               >
-                {isAr ? "عمارة ومقاولات شبكات" : "Arch. & network Contrac."}
+                {isAr ? (
+                  "عمارة ومقاولات شبكات"
+                ) : (
+                  <>
+                    Architecture and network
+                    <br />
+                    Contracting
+                  </>
+                )}
               </span>
             </div>
           </Link>
@@ -323,7 +331,7 @@ export default function Navbar() {
                         {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
                       </span>
                       <span
-                        className={`block mt-0.5 text-[9.5px] leading-tight font-semibold uppercase text-[#f3b64a] ${
+                        className={`block mt-0.5 text-start text-[9.5px] leading-tight font-semibold uppercase text-[#f3b64a] ${
                           isAr ? "tracking-normal" : "tracking-[0.22em]"
                         }`}
                       >
@@ -331,9 +339,9 @@ export default function Navbar() {
                           "عمارة ومقاولات شبكات"
                         ) : (
                           <>
-                            Arch. &amp; network
+                            Architecture and network
                             <br />
-                            Contrac.
+                            Contracting
                           </>
                         )}
                       </span>
