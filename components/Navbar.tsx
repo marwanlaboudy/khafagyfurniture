@@ -120,11 +120,19 @@ export default function Navbar() {
               </span>
               <span className="hidden sm:block h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
               <span
-                className={`inline-block text-[7.5px] leading-tight sm:text-[10.5px] font-semibold uppercase text-[#f3b64a] sm:whitespace-nowrap ${
-                  isAr ? "tracking-normal" : "tracking-[0.12em] sm:tracking-[0.26em]"
+                className={`inline-block text-[7.5px] leading-tight sm:text-[10px] sm:text-center font-semibold uppercase text-[#f3b64a] sm:whitespace-nowrap ${
+                  isAr ? "tracking-normal" : "tracking-[0.12em] sm:tracking-[0.22em]"
                 }`}
               >
-                {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
+                {isAr ? (
+                  "عمارة ومقاولات شبكات"
+                ) : (
+                  <>
+                    Arch. &amp; network
+                    <br />
+                    Contrac.
+                  </>
+                )}
               </span>
             </div>
           </Link>
@@ -323,11 +331,19 @@ export default function Navbar() {
                         {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
                       </span>
                       <span
-                        className={`block mt-0.5 text-[9.5px] font-semibold uppercase text-[#f3b64a] ${
+                        className={`block mt-0.5 text-[9.5px] leading-tight font-semibold uppercase text-[#f3b64a] ${
                           isAr ? "tracking-normal" : "tracking-[0.22em]"
                         }`}
                       >
-                        {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
+                        {isAr ? (
+                          "عمارة ومقاولات شبكات"
+                        ) : (
+                          <>
+                            Arch. &amp; network
+                            <br />
+                            Contrac.
+                          </>
+                        )}
                       </span>
                     </div>
                   </div>
