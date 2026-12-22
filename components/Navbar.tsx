@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import ContactRegionModal from "@/components/ContactRegionModal";
@@ -98,24 +99,34 @@ export default function Navbar() {
           {/* Left: Brand */}
           <Link
             href="/"
-            className="flex flex-col items-start gap-0.5 min-w-0 sm:flex-row sm:items-center sm:gap-3 sm:shrink-0"
+            className="flex items-center gap-2.5 min-w-0 sm:gap-3.5 sm:shrink-0"
             dir={isAr ? "rtl" : "ltr"}
           >
-            <span
-              className={`font-serif text-base sm:text-[26px] font-light leading-none text-[#f6f2ea] whitespace-nowrap ${
-                isAr ? "tracking-normal" : "tracking-[0.16em] sm:tracking-[0.2em]"
-              }`}
-            >
-              {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
-            </span>
-            <span className="hidden sm:block h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
-            <span
-              className={`inline-block text-[7.5px] leading-tight sm:text-[10.5px] font-semibold uppercase text-[#f3b64a] sm:whitespace-nowrap ${
-                isAr ? "tracking-normal" : "tracking-[0.12em] sm:tracking-[0.26em]"
-              }`}
-            >
-              {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
-            </span>
+            <Image
+              src="/images/brand-logo.png"
+              alt={isAr ? "شعار بناة العنصر الأول" : "First Element Builders logo"}
+              width={72}
+              height={44}
+              priority
+              className="h-8 w-auto sm:h-10 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] shrink-0"
+            />
+            <div className="flex flex-col items-start gap-0.5 min-w-0 sm:flex-row sm:items-center sm:gap-3">
+              <span
+                className={`font-serif text-base sm:text-[26px] font-light leading-none text-[#f6f2ea] whitespace-nowrap ${
+                  isAr ? "tracking-normal" : "tracking-[0.16em] sm:tracking-[0.2em]"
+                }`}
+              >
+                {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
+              </span>
+              <span className="hidden sm:block h-4 w-px bg-[#DF9926]/50" aria-hidden="true" />
+              <span
+                className={`inline-block text-[7.5px] leading-tight sm:text-[10.5px] font-semibold uppercase text-[#f3b64a] sm:whitespace-nowrap ${
+                  isAr ? "tracking-normal" : "tracking-[0.12em] sm:tracking-[0.26em]"
+                }`}
+              >
+                {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Right: Home · Projects · Portfolio · Services · About · Contact Us · Language */}
@@ -295,21 +306,30 @@ export default function Navbar() {
               <div className="space-y-6">
                 {/* Sidebar Header */}
                 <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                  <div dir={isAr ? "rtl" : "ltr"}>
-                    <span
-                      className={`block font-serif text-xl font-light text-[#f6f2ea] ${
-                        isAr ? "tracking-normal" : "tracking-[0.2em]"
-                      }`}
-                    >
-                      {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
-                    </span>
-                    <span
-                      className={`block mt-0.5 text-[9.5px] font-semibold uppercase text-[#f3b64a] ${
-                        isAr ? "tracking-normal" : "tracking-[0.22em]"
-                      }`}
-                    >
-                      {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
-                    </span>
+                  <div className="flex items-center gap-2.5 min-w-0" dir={isAr ? "rtl" : "ltr"}>
+                    <Image
+                      src="/images/brand-logo.png"
+                      alt={isAr ? "شعار بناة العنصر الأول" : "First Element Builders logo"}
+                      width={52}
+                      height={32}
+                      className="h-7 w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <span
+                        className={`block font-serif text-xl font-light text-[#f6f2ea] ${
+                          isAr ? "tracking-normal" : "tracking-[0.2em]"
+                        }`}
+                      >
+                        {isAr ? "بناة العنصر الأول" : "FIRST-EB"}
+                      </span>
+                      <span
+                        className={`block mt-0.5 text-[9.5px] font-semibold uppercase text-[#f3b64a] ${
+                          isAr ? "tracking-normal" : "tracking-[0.22em]"
+                        }`}
+                      >
+                        {isAr ? "عمارة ومقاولات شبكات" : "Architecture & Network Contracting"}
+                      </span>
+                    </div>
                   </div>
                   <button
                     type="button"

@@ -10,6 +10,12 @@
   gap: 1.5rem;
 }
 
+.fl-logo {
+  width: min(260px, 64vw);
+  height: auto;
+  overflow: visible;
+}
+
 .fl-title {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.5rem);

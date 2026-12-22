@@ -327,19 +327,11 @@ export default function Page() {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="fixed inset-0 z-10 pointer-events-none flex flex-col items-center justify-center text-center px-6"
               >
-                <h1
-                  dir="ltr"
-                  className="text-5xl sm:text-8xl md:text-9xl font-bold tracking-[0.22em] text-[#f6f2ea] [text-shadow:0_6px_32px_rgba(0,0,0,0.85)]"
-                >
-                  FIRST-EB
-                </h1>
-                <div className="mt-3 flex items-center gap-2.5 sm:gap-3">
-                  <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
-                  <p className="text-[10px] sm:text-sm md:text-base font-semibold uppercase tracking-[0.22em] sm:tracking-[0.38em] text-[#DF9926] [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]">
-                    {isAr ? "بناة العنصر الأول" : "First Element Builders"}
-                  </p>
-                  <span className="h-px w-6 sm:w-8 bg-[#DF9926]" />
-                </div>
+                <img
+                  src="/images/brand-logo-full.png"
+                  alt={isAr ? "بناة العنصر الأول - FIRST-EB" : "FIRST-EB - First Element Builders"}
+                  className="w-[min(340px,84vw)] sm:w-[480px] md:w-[560px] h-auto object-contain drop-shadow-[0_10px_32px_rgba(0,0,0,0.8)]"
+                />
               </motion.div>
             ) : (
               <motion.div
